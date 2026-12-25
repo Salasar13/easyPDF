@@ -345,6 +345,8 @@ if('launchQueue'in window)launchQueue.setConsumer(async p=>{if(p.files?.length)h
   const c=await caches.open('pdfw-share'),fs=[];
   for(const r of (await c.keys()).sort((a,b)=>a.url.localeCompare(b.url,'en',{numeric:true}))){const res=await c.match(r),u=new URL(r.url);fs.push(new File([await res.blob()],u.searchParams.get('name')||'datei.pdf',{type:res.headers.get('content-type')||''}));await c.delete(r)}
   if(fs.length)handleFiles(fs);})().catch(()=>msg('Die geteilte Datei konnte nicht geöffnet werden.'));
+// the app moved from /pdf-werkstatt/ to /easypdf/: point installed copies of the old address there
+if(location.hostname==='salasar13.github.io'&&location.pathname.startsWith('/pdf-werkstatt'))fetch('/easypdf/manifest.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)return;const d=document.createElement('div');d.id='moved';d.innerHTML='<span>easyPDF hat eine neue Adresse. Bitte dort neu installieren und diese App danach entfernen. Deine Textbausteine bleiben erhalten.</span><a class="b save" href="https://salasar13.github.io/easypdf/" target="_blank" rel="noopener">Neue Adresse öffnen</a>';document.body.prepend(d)}).catch(()=>{});
 addEventListener('beforeunload',e=>{if(undoS.length){e.preventDefault();e.returnValue=''}});
 $('#fcam').onchange=$('#fimgs').onchange=e=>{const f=[...e.target.files];e.target.value='';imagesToPdf(f)};
 async function handleFiles(fs){
