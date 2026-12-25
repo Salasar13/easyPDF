@@ -82,7 +82,7 @@ main{display:grid;grid-template-columns:176px minmax(0,1fr) auto;min-height:0;po
 .pg canvas{width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;overflow:hidden}
 #viewer:not([data-tool=select]) .ov{cursor:crosshair;touch-action:none}
-.o{position:absolute;touch-action:none}
+.o{position:absolute;touch-action:none}.o.base{pointer-events:none;touch-action:auto}
 .t{white-space:pre;line-height:1.2;min-width:4px;min-height:1.2em;cursor:move}
 .t[contenteditable]{cursor:text;outline:2px solid var(--sel)}
 .sel{outline:1.5px dashed var(--sel);outline-offset:2px}

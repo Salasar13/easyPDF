@@ -11,7 +11,7 @@ Deine PDFs werden ausschließlich auf deinem Gerät verarbeitet und nirgends hoc
 - Seiten drehen, sortieren, löschen, duplizieren, extrahieren, leere Seiten einfügen
 - PDFs und Bilder zu einem Dokument zusammenfügen
 - Formulare ausfüllen, Seitenzahlen, Wasserzeichen, Dokumenteigenschaften
-- Texterkennung (OCR, Deutsch/Englisch) für gescannte Seiten, Volltextsuche
+- Texterkennung (OCR, Deutsch/Englisch) für gescannte PDF-Seiten und Fotos/Bilder, Volltextsuche
 - Start aus verschiedenen Quellen: Datei, Kamera, Bilder, Zusammenfügen, leeres Dokument, Ziehen & Ablegen, Strg+V
 - „Öffnen mit“ für PDF-Dateien und Teilen von PDFs und Bildern an die App (installierte App)
 

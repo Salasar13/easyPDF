@@ -78,7 +78,8 @@ async function loadImg(file){
 const cache=new Map(),lcache=new Map(),ocrRes=new Map(),ocrQ=[];let ocrW=null,ocrBusy=false,gen=0,ocrAuto=true;
 try{ocrAuto=localStorage.getItem('pdfw-ocr')!=='0'}catch(e){}
 const resetText=()=>{lcache.clear();ocrRes.clear();ocrQ.length=0;gen++};
-const lkey=p=>p.src+'|'+p.idx+'|'+tot(p);
+const lkey=p=>(p.src<0?'b|'+p.id:p.src+'|'+p.idx)+'|'+tot(p);
+const hasImg=p=>p.objs.some(o=>o.type==='image');
 async function paint(cv,p,scale){
   const key=p.src+'|'+p.idx+'|'+tot(p)+'|'+scale.toFixed(3);
   if(cv.dataset.k===key)return;cv.dataset.k=key;
@@ -135,7 +136,7 @@ function objHtml(o){
     if(o.arrow&&a.length>1)g+=`<path d="M${head(a,o.sw,z).join('L')}Z" fill="${o.color}"/>`;
     return `<div class="o p${k}" data-o="${o.id}" style="${st}"><svg width="${W}" height="${H}" style="overflow:visible;display:block">${g}</svg>${hd}</div>`;
   }
-  if(o.type==='image')return `<div class="o${k}" data-o="${o.id}" style="${st}"><img src="${imgs[o.img]?.url||''}" alt="" draggable="false" style="width:100%;height:100%;display:block">${hd}</div>`;
+  if(o.type==='image')return `<div class="o${k}${o.base?' base':''}" data-o="${o.id}" style="${st}"><img src="${imgs[o.img]?.url||''}" alt="" draggable="false" style="width:100%;height:100%;display:block">${hd}</div>`;
   st+='background:'+(o.type==='high'?o.color:o.type==='white'?o.fill||'#fff':o.fill||'transparent')+';';
   if(o.type==='rect'||o.type==='ellipse')st+=`border:${o.sw*z}px solid ${o.color};`;
   if(o.type==='ellipse')st+='border-radius:50%;';
@@ -290,7 +291,7 @@ function rotate(d){const t=targets();pageOp(t=>t.forEach(p=>{const[dw,dh]=dims(p
 function movePages(d){pageOp(t=>{const a=S.pages;if(d<0){for(let i=1;i<a.length;i++)if(t.includes(a[i])&&!t.includes(a[i-1]))[a[i-1],a[i]]=[a[i],a[i-1]]}else{for(let i=a.length-2;i>=0;i--)if(t.includes(a[i])&&!t.includes(a[i+1]))[a[i],a[i+1]]=[a[i+1],a[i]]}cur=a.indexOf(t[0])});goto(cur)}
 $('#pact').innerHTML=Object.entries(PA).map(([k,[l]])=>`<button class="b" data-a="${k}" title="${l}" aria-label="${l}">${ico(k)}</button>`).join('')+'<button class="b wide" id="bext">Als PDF extrahieren</button><button class="b wide" id="bocr">Text erkennen (OCR)</button><label class="wide ocrl"><input type="checkbox" id="ocrauto">Scans automatisch erkennen</label>';
 $('#pact').onclick=e=>{const a=e.target.closest('[data-a]');if(a)PA[a.dataset.a][1]()};
-$('#bocr').onclick=()=>{const t=targets().filter(p=>p.src>=0);if(!t.length){msg('Texterkennung geht bei Seiten aus PDF-Dateien. Bildseiten erst als PDF speichern und wieder öffnen.',7000);return}scanPages(t,true)};
+$('#bocr').onclick=()=>{const t=targets().filter(p=>p.src>=0||hasImg(p));if(!t.length){msg('Auf dieser Seite gibt es nichts zu erkennen.');return}scanPages(t,true)};
 $('#ocrauto').checked=ocrAuto;$('#ocrauto').onchange=e=>{ocrAuto=e.target.checked;try{localStorage.setItem('pdfw-ocr',ocrAuto?'1':'0')}catch(err){}if(ocrAuto)scanPages(S.pages)};
 $('#bext').onclick=()=>{const t=targets();if(t.length)save(t,'-auszug')};
 $('#thumbs').onclick=e=>{const th=e.target.closest('.th');if(!th)return;if(e.target.type==='checkbox'){e.target.checked?chk.add(th.dataset.id):chk.delete(th.dataset.id);return}if(e.target.closest('label'))return;goto(S.pages.indexOf(pageOf(th.dataset.id)));$('#side').classList.remove('open')};
@@ -308,7 +309,7 @@ $('#mblank').onclick=()=>{const b=snap(),c=S.pages[cur],[w,h]=c?dims(c):[595.28,
 $('#fmerge').onchange=e=>{mg.push(...e.target.files);e.target.value='';panel='merge';renderPanel()};
 function imgPage(id,sz){
   const im=imgs[id],[w,h]=sz==='img'?(im.w>=im.h?[841.89,841.89*im.h/im.w]:[841.89*im.w/im.h,841.89]):sz==='a4'&&im.w>im.h?[841.89,595.28]:[595.28,841.89],k=Math.min(w/im.w,h/im.h);
-  return{id:uid(),src:-1,idx:0,base:0,rot:0,w,h,objs:[{id:uid(),type:'image',img:id,w:im.w*k,h:im.h*k,x:(w-im.w*k)/2,y:(h-im.h*k)/2,op:1}]};
+  return{id:uid(),src:-1,idx:0,base:0,rot:0,w,h,objs:[{id:uid(),type:'image',img:id,w:im.w*k,h:im.h*k,x:(w-im.w*k)/2,y:(h-im.h*k)/2,op:1,base:1}]}; // base: the photo is the page itself, not a movable object
 }
 const isPdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
 let mg=[];const mgOpt={sz:'a4',to:'new'};
@@ -386,8 +387,9 @@ addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('.mw'))sho
 menu.onkeydown=e=>{const it=items(),i=it.indexOf(document.activeElement);if(e.key==='Escape'){showMenu(false);$('#more').focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();it[(i+(e.key==='ArrowDown'?1:it.length-1))%it.length].focus()}};
 // one list of text lines per page and orientation: from the PDF's own text, or from OCR
 async function linesOf(p){
-  if(p.src<0)return[];const k=lkey(p);
+  const k=lkey(p);
   if(ocrRes.has(k))return ocrRes.get(k);
+  if(p.src<0)return[];
   if(!lcache.has(k)){
     const pg=await srcs[p.src].pdf.getPage(p.idx+1),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1,rotation:tot(p)}),out=[];
     for(const it of tc.items){
@@ -400,11 +402,22 @@ async function linesOf(p){
   return lcache.get(k);
 }
 // paper colour around a box, so covers blend into scans that aren't pure white
+const smp=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 function bgAt(p,b){
   const cv=pel(p.id)?.querySelector('canvas');if(!cv?.width)return'#ffffff';
   const k=cv.width/dims(p)[0],x=cv.getContext('2d');let best=[255,255,255],lum=-1;
   for(const[u,v]of[[b.x-3,b.y-3],[b.x+b.w+3,b.y-3],[b.x-3,b.y+b.h+3],[b.x+b.w+3,b.y+b.h+3],[b.x+b.w/2,b.y-4]]){
-    try{const d=x.getImageData(Math.max(0,Math.round(u*k)),Math.max(0,Math.round(v*k)),1,1).data,l=d[0]+d[1]+d[2];if(l>lum){lum=l;best=d}}catch(e){}
+    try{
+      let d=null;
+      if(p.src<0){ // image pages: the paper is the photo in the overlay, not the white canvas
+        const o=p.objs.find(o=>o.type==='image'&&u>=o.x&&u<=o.x+o.w&&v>=o.y&&v<=o.y+o.h);
+        const el=o&&imgs[o.img]&&[...document.querySelectorAll(`.pg[data-id="${p.id}"] img`)].find(e=>e.complete&&e.naturalWidth&&e.src===imgs[o.img].url);
+        if(el){smp.clearRect(0,0,1,1);smp.drawImage(el,(u-o.x)/o.w*el.naturalWidth,(v-o.y)/o.h*el.naturalHeight,1,1,0,0,1,1);d=smp.getImageData(0,0,1,1).data}
+        else if(o)continue;
+      }
+      d??=x.getImageData(Math.max(0,Math.round(u*k)),Math.max(0,Math.round(v*k)),1,1).data;
+      const l=d[0]+d[1]+d[2];if(l>lum){lum=l;best=d}
+    }catch(e){}
   }
   return'#'+[0,1,2].map(i=>best[i].toString(16).padStart(2,'0')).join('');
 }
@@ -425,6 +438,8 @@ async function search(q){
 /* ---------- texterkennung (OCR) ---------- */
 const OCR={js:'lib/tesseract/tesseract.min.js',worker:new URL('lib/tesseract/worker.min.js',location.href).href,core:new URL('lib/tesseract',location.href).href,lang:new URL('lib/tessdata',location.href).href,blob:false}; // the artifact host serves no .gz, so language data ships as base64 text
 const ost=t=>{$('#ocrst').textContent=t};
+const imgEls=new Map();
+const imgEl=id=>{if(!imgs[id])return null;if(!imgEls.has(id)){const im=new Image();im.src=imgs[id].url;imgEls.set(id,im.decode().then(()=>im,()=>null))}return imgEls.get(id)};
 async function getOcr(){
   if(ocrW)return ocrW;
   ost('Texterkennung wird geladen …');
@@ -440,14 +455,14 @@ async function getOcr(){
 async function scanPages(pages,force){
   const g=gen;
   for(const p of pages){
-    if(p.src<0||g!==gen)continue;const k=lkey(p);
+    if((p.src<0&&!hasImg(p))||g!==gen)continue;const k=lkey(p);
     if(force)ocrRes.delete(k);
     else{
       if(!ocrAuto||ocrRes.has(k))continue;
       let n=0;try{n=(await linesOf(p)).reduce((a,l)=>a+l.str.trim().length,0)}catch(e){continue}
       if(n>=3)continue; // page has real text: no OCR needed
     }
-    if(g===gen&&!ocrQ.some(j=>j.k===k))ocrQ.push({k,src:p.src,idx:p.idx,r:tot(p),g});
+    if(g===gen&&!ocrQ.some(j=>j.k===k))ocrQ.push({k,src:p.src,idx:p.idx,pid:p.id,r:tot(p),g});
   }
   runOcr();
 }
@@ -457,9 +472,15 @@ async function runOcr(){
     while(ocrQ.length){
       const j=ocrQ.shift();if(j.g!==gen)continue;
       ost(`Texterkennung: ${ocrQ.length+1} Seite${ocrQ.length?'n':''} offen …`);
-      const w=await getOcr(),pg=await srcs[j.src].pdf.getPage(j.idx+1),v1=pg.getViewport({scale:1,rotation:j.r}),sc=Math.min(3,4200/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:sc,rotation:j.r});
-      const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
-      await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      const w=await getOcr(),c=document.createElement('canvas');let sc;
+      if(j.src<0){
+        const p=pageOf(j.pid);if(!p||lkey(p)!==j.k)continue; // page deleted or rotated meanwhile
+        const[dw,dh]=dims(p),x=c.getContext('2d');sc=Math.min(3,4200/Math.max(dw,dh));c.width=Math.round(dw*sc);c.height=Math.round(dh*sc);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+        for(const o of p.objs)if(o.type==='image'){const im=await imgEl(o.img);if(im)x.drawImage(im,o.x*sc,o.y*sc,o.w*sc,o.h*sc)}
+      }else{
+        const pg=await srcs[j.src].pdf.getPage(j.idx+1),v1=pg.getViewport({scale:1,rotation:j.r});sc=Math.min(3,4200/Math.max(v1.width,v1.height));const vp=pg.getViewport({scale:sc,rotation:j.r});
+        c.width=Math.round(vp.width);c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      }
       const{data}=await w.recognize(c);
       if(j.g!==gen)continue;
       const B=b=>({x:b.x0/sc,y:b.y0/sc,w:(b.x1-b.x0)/sc,h:(b.y1-b.y0)/sc});
@@ -581,7 +602,7 @@ async function build(list){
     else if(p.src===0&&!taken.has(p.idx)){taken.add(p.idx);pg=out.addPage(orig[p.idx])}
     else{const d=docs[p.src]??=await L.PDFDocument.load(srcs[p.src].bytes);[pg]=await out.copyPages(d,[p.idx]);out.addPage(pg)}
     const r=tot(p);pg.setRotation(L.degrees(r));
-    const oc=p.src>=0?ocrRes.get(lkey(p)):null;
+    const oc=ocrRes.get(lkey(p));
     if(!p.objs.length&&!oc?.length)continue;
     const cb=pg.getCropBox(),W=cb.width,H=cb.height,ox=cb.x,oy=cb.y,dh=r%180?W:H;
     // display space (origin bottom-left of the page as shown) -> unrotated page space
@@ -647,5 +668,5 @@ $('#stp').innerHTML=STAMPS.map(([t,,d],i)=>`<option value="${i}">${t}${d?' + Dat
 setTool('select');
 
 renderAll();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(!undoS.length&&!S.pages.length)location.reload();else msg('Eine neue Version ist installiert und wird beim nächsten Start verwendet.',6000)})} // updates take over without a second launch
 }
