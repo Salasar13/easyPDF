@@ -179,7 +179,7 @@ $('#hint').textContent=$('#hint').title=HINT[t]||'';
   status();
 }
 function syncBar(){$('#pc').value=tool==='high'?D.hl:D.color;$('#ps').value=D.size;$('#pff').value=D.font;$('#pb').setAttribute('aria-pressed',D.bold)}
-function setZoom(nz){const f=V.scrollTop/(V.scrollHeight||1);z=Math.min(4,Math.max(.2,nz));renderAll();V.scrollTop=f*V.scrollHeight}
+function setZoom(nz,cx=V.clientWidth/2,cy=V.clientHeight/2){const k=Math.min(4,Math.max(.2,nz))/z,x=V.scrollLeft+cx,y=V.scrollTop+cy;z*=k;renderAll();V.scrollLeft=x*k-cx;V.scrollTop=y*k-cy} // keeps the point at (cx,cy) in place
 function fit(){const m=Math.max(...S.pages.map(p=>dims(p)[0]),1);z=Math.min(1.3,Math.max(.2,(V.clientWidth-(PHONE.matches?16:40))/m));renderAll()}
 function goto(i){cur=i;const p=S.pages[i];p&&pel(p.id)?.scrollIntoView({block:'start'});status()}
 
@@ -242,9 +242,9 @@ let hv=0;V.addEventListener('pointermove',e=>{
     if(!d){d=document.createElement('div');d.className='hov';el.append(d)}Object.assign(d.style,{left:h.x*z+'px',top:h.y*z+'px',width:h.w*z+'px',height:h.h*z+'px'})});
 });
 let pin=null;
-V.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const[a,b]=e.touches,r=V.getBoundingClientRect();pin={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z,r:1};V.style.transformOrigin=`${(a.clientX+b.clientX)/2-r.left}px ${(a.clientY+b.clientY)/2-r.top}px`},{passive:true});
+V.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const[a,b]=e.touches,r=V.getBoundingClientRect();pin={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z,r:1,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top};V.style.transformOrigin=`${pin.cx}px ${pin.cy}px`},{passive:true});
 V.addEventListener('touchmove',e=>{if(!pin||e.touches.length!==2)return;e.preventDefault();const[a,b]=e.touches;pin.r=Math.min(4/pin.z,Math.max(.2/pin.z,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pin.d));V.style.transform=`scale(${pin.r})`;$('#zv').textContent=Math.round(pin.z*pin.r*100)+' %'},{passive:false});
-V.addEventListener('touchend',e=>{if(!pin||e.touches.length>1)return;const p=pin;pin=null;V.style.transform='';if(Math.abs(p.r-1)>.02)setZoom(p.z*p.r)});
+V.addEventListener('touchend',e=>{if(!pin||e.touches.length>1)return;const p=pin;pin=null;V.style.transform='';if(Math.abs(p.r-1)>.02)setZoom(p.z*p.r,p.cx,p.cy)});
 let sr=0;V.addEventListener('scroll',()=>{cancelAnimationFrame(sr);sr=requestAnimationFrame(()=>{const y=V.getBoundingClientRect().top+V.clientHeight*.35,els=V.querySelectorAll('.pg');for(let i=0;i<els.length;i++)if(els[i].getBoundingClientRect().bottom>y){if(cur!==i){cur=i;status()}break}})});
 
 function delSel(){const s=selObj();if(!s)return;const b=snap();s.p.objs.splice(s.p.objs.indexOf(s.o),1);sel=null;commit(b);drawOv(s.p)}

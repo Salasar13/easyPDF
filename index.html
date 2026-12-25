@@ -77,8 +77,8 @@ main{display:grid;grid-template-columns:176px minmax(0,1fr) auto;min-height:0;po
 .th.over{box-shadow:0 -3px 0 var(--acc)}
 .th label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .th input{width:16px;height:16px}
-#viewer{background:var(--desk);overflow:auto;padding:24px 16px 120px;display:flex;flex-direction:column;align-items:center;gap:16px;position:relative}
-.pg{position:relative;flex:none;background:#fff;box-shadow:0 1px 3px #0000004d,0 4px 8px 3px #00000026}
+#viewer{background:var(--desk);overflow:auto;padding:24px 16px 120px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;position:relative}
+.pg{position:relative;flex:none;margin-inline:auto;background:#fff;box-shadow:0 1px 3px #0000004d,0 4px 8px 3px #00000026}
 .pg canvas{width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;overflow:hidden}
 #viewer:not([data-tool=select]) .ov{cursor:crosshair;touch-action:none}
