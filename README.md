@@ -1,4 +1,4 @@
-# PDF-Werkstatt
+# easyPDF
 
 PDF-Editor als installierbare Web-App (PWA) – läuft komplett im Browser, auch offline.
 Deine PDFs werden ausschließlich auf deinem Gerät verarbeitet und nirgends hochgeladen.
