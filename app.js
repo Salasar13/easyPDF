@@ -13,6 +13,7 @@ const SRC=[['open','PDF öffnen','Vom Gerät, aus Downloads oder dem Cloud-Speic
 const TOOLS=[['select','Auswählen'],['text','Text'],['edtxt','Text ändern'],['high','Markieren'],['rect','Rechteck'],['ellipse','Ellipse'],['line','Linie'],['arrow','Pfeil'],['pen','Freihand'],['white','Abdecken'],['image','Bild'],['sign','Unterschrift'],['stamp','Stempel']];
 const HINT={select:'Klicken wählt aus, Ziehen verschiebt, roter Punkt ändert die Größe. Doppelklick auf Text bearbeitet ihn. Entf löscht.',text:'Auf die Seite klicken und lostippen.',edtxt:'Auf eine vorhandene Textzeile klicken. Sie wird weiß abgedeckt und als bearbeitbarer Text darübergelegt.',high:'Bereich über dem Text aufziehen.',rect:'Rechteck aufziehen.',ellipse:'Ellipse aufziehen.',line:'Linie ziehen.',arrow:'Pfeil ziehen.',pen:'Mit gedrückter Taste zeichnen.',white:'Bereich aufziehen, um ihn weiß abzudecken. Nur optisch: der Text darunter bleibt in der Datei erhalten.',stamp:'Stempel wählen und auf die Seite klicken.',place:'Auf die Seite klicken, um es dort zu platzieren.'};
 const PK={text:'c ff s b o',edtxt:'c ff s b o',stampobj:'c s o',high:'c o',rect:'c f w o',ellipse:'c f w o',line:'c w o',arrow:'c w o',pen:'c w o',path:'c w o',image:'o',place:'o',stamp:'st'};
+const HINT_TOUCH={select:'Tippen wählt aus, Ziehen verschiebt, roter Punkt ändert die Größe. Doppeltippen auf Text bearbeitet ihn.',text:'Auf die Seite tippen und lostippen.',edtxt:'Auf eine vorhandene Textzeile tippen. Sie wird abgedeckt und als bearbeitbarer Text darübergelegt.',stamp:'Stempel wählen und auf die Seite tippen.',place:'Auf die Seite tippen, um es dort zu platzieren.'};
 const STAMPS=[['GENEHMIGT','#1a7f37'],['ABGELEHNT','#e4002b'],['ENTWURF','#1f4fd1'],['VERTRAULICH','#e4002b'],['KOPIE','#1f4fd1'],['ERHALTEN','#1f4fd1',1],['ERLEDIGT','#1a7f37',1]];
 
 let S={pages:[],form:{},meta:{},flat:false}, srcs=[], imgs={}, undoS=[], redoS=[], chk=new Set();
@@ -174,7 +175,7 @@ function setTool(t){
   if(editing)document.activeElement.blur();
   tool=t;if(t!=='place')pending=null;V.querySelectorAll('.hov').forEach(x=>x.remove());V.dataset.tool=t;
   document.querySelectorAll('.tl[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-$('#hint').textContent=$('#hint').title=HINT[t]||'';
+$('#hint').textContent=$('#hint').title=(matchMedia('(pointer:coarse)').matches&&HINT_TOUCH[t])||HINT[t]||'';
   $('#pc').value=t==='high'?D.hl:D.color;
   status();
 }
