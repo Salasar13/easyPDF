@@ -184,6 +184,12 @@ function fit(){const m=Math.max(...S.pages.map(p=>dims(p)[0]),1);z=Math.min(1.3,
 function goto(i){cur=i;const p=S.pages[i];p&&pel(p.id)?.scrollIntoView({block:'start'});status()}
 
 /* ---------- zeigerbedienung ---------- */
+// After a fast finger stroke (signature, pen) Chrome may treat the next tap as "stop the fling" and send no click.
+// A clean tap on a button that gets no click within 350ms is clicked by us; normal taps still click exactly once.
+let tapd=null;const TAPS='button,[role=menuitem]';
+addEventListener('pointerdown',e=>{const el=e.pointerType==='touch'&&e.target.closest?.(TAPS);tapd=el?{el,x:e.clientX,y:e.clientY,t:Date.now()}:null;if(el)el._clk=false},true);
+addEventListener('click',e=>{const el=e.target.closest?.(TAPS);if(el)el._clk=true},true);
+addEventListener('pointerup',e=>{const d=tapd;tapd=null;if(!d||e.target.closest?.(TAPS)!==d.el||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||Date.now()-d.t>800)return;setTimeout(()=>{if(!d.el._clk&&!d.el.disabled&&d.el.isConnected)d.el.click()},350)},true);
 let ptype='mouse',pdown=false;
 addEventListener('pointerdown',e=>{ptype=e.pointerType;pdown=true},true);addEventListener('pointerup',()=>pdown=false,true);addEventListener('pointercancel',()=>pdown=false,true);
 V.addEventListener('pointerdown',e=>{
@@ -361,6 +367,7 @@ async function handleFiles(fs){
 const sc=$('#sigc'),sx=sc.getContext('2d');let sigPrev=null;
 function openSig(){sx.clearRect(0,0,sc.width,sc.height);try{sigPrev=localStorage.getItem('pdfw-sig')}catch(e){sigPrev=null}$('#sigold').hidden=!sigPrev;$('#sigdlg').showModal()}
 sc.addEventListener('pointerdown',e=>{
+  e.preventDefault(); // the stroke is not a tap: keeps Chrome from swallowing the next tap on a button
   const r=sc.getBoundingClientRect(),k=sc.width/r.width,pt=ev=>[(ev.clientX-r.left)*k,(ev.clientY-r.top)*k];
   sx.strokeStyle=$('#sigcol').value;sx.lineWidth=6;sx.lineCap=sx.lineJoin='round';sx.beginPath();sx.moveTo(...pt(e));sc.setPointerCapture(e.pointerId);
   sc.onpointermove=ev=>{sx.lineTo(...pt(ev));sx.stroke()};sc.onpointerup=()=>sc.onpointermove=null;
@@ -654,6 +661,10 @@ async function deliver(blob,name){
   const dl=await dlP;
   if(dl){try{await dl.save({filename:name,data:blob});msg('Gespeichert: '+name)}catch(e){msg(e.code==='declined'?'Speichern abgebrochen.':'Speichern nicht möglich ('+(e.code||e.message)+').',7000)}return}
   if(window.claude){msg('Herunterladen ist in dieser Ansicht nicht verfügbar. Öffne die Seite direkt auf claude.ai.',7000);return}
+  if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){ // iOS web apps don't reliably download
+    const file=new File([blob],name,{type:blob.type||'application/pdf'});
+    if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});msg('Gespeichert: '+name);return}catch(e){if(e.name==='AbortError'){msg('Speichern abgebrochen.');return}}
+  }
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);msg('Gespeichert: '+name);
 }
 $('#bsave').onclick=()=>save();

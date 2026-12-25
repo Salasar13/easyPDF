@@ -17,6 +17,8 @@
 --acc:light-dark(#0b57d0,#a8c7fa);--on-acc:light-dark(#fff,#062e6f);--tonal:light-dark(#d3e3fd,#004a77);--on-tonal:light-dark(#041e49,#d3e3fd);
 --hover:light-dark(#1f1f1f14,#e3e3e314);--snack:light-dark(#303030,#e3e3e3);--on-snack:light-dark(#f2f2f2,#303030);--sel:#0b57d0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Safari < 17.5 / Chrome < 123 have no light-dark(): same tokens as plain values */
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#fff;--bar:#f8fafd;--ink:#1f1f1f;--mut:#444746;--line:#c4c7c5;--soft:#e1e3e1;--desk:#e9eef6;--side:#f0f4f9;--acc:#0b57d0;--on-acc:#fff;--tonal:#d3e3fd;--on-tonal:#041e49;--hover:#1f1f1f14;--snack:#303030;--on-snack:#f2f2f2}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1f1f1f;--bar:#282a2c;--ink:#e3e3e3;--mut:#c4c7c5;--line:#444746;--soft:#3c3c3c;--desk:#131314;--side:#1b1b1b;--acc:#a8c7fa;--on-acc:#062e6f;--tonal:#004a77;--on-tonal:#d3e3fd;--hover:#e3e3e314;--snack:#e3e3e3;--on-snack:#303030}}:root[data-theme=dark]{--bg:#1f1f1f;--bar:#282a2c;--ink:#e3e3e3;--mut:#c4c7c5;--line:#444746;--soft:#3c3c3c;--desk:#131314;--side:#1b1b1b;--acc:#a8c7fa;--on-acc:#062e6f;--tonal:#004a77;--on-tonal:#d3e3fd;--hover:#e3e3e314;--snack:#e3e3e3;--on-snack:#303030}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -137,7 +139,7 @@ dialog h2{margin-bottom:16px}
 .srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;width:100%;margin-top:4px}
 .src{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;min-height:72px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;color:var(--ink)}
 .src:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--bg))}
-.s-open{background:var(--tonal);color:var(--on-tonal);border-color:transparent}.s-open small{color:inherit;opacity:.8}
+.s-open{background:var(--tonal);color:var(--on-tonal);border-color:transparent}.s-open small{color:inherit}
 .src svg{width:28px;height:28px;flex:none;color:var(--acc)}.s-open svg{color:inherit}
 .src strong{display:block;font-weight:500;font-size:15px}.src small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
 .start .hint2{margin:0;font-size:13px}
@@ -147,10 +149,9 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #viewer{touch-action:pan-x pan-y}
 .mi{display:none}#menu .mo{display:none}
 .pb[data-p=search] svg{display:block}
-@media(pointer:coarse){.h{width:28px;height:28px;right:-14px;bottom:-14px}}
 #zbar .ib,#more{width:40px;padding:0;border-color:transparent;color:var(--mut)}
 #vw{position:relative;min-height:0;display:grid}
-#viewer{min-height:0}
+#viewer{min-height:0}#viewer:focus-visible{outline-offset:-3px}
 #zbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px 10px;background:var(--bar);border-radius:24px;box-shadow:0 1px 3px #0000004d,0 4px 8px 3px #00000026;z-index:5;white-space:nowrap}
 #zbar .b{color:var(--mut)}#zbar .b:hover{background:var(--hover)}
 .zsep{width:1px;height:24px;background:var(--soft);margin:0 6px}
@@ -158,7 +159,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .tl{min-width:58px}
 .mw{position:relative;display:inline-flex}
 #more:hover{background:var(--hover)}
-#menu{position:absolute;right:0;top:44px;z-index:30;min-width:240px;padding:8px 0;background:var(--bar);border-radius:8px;box-shadow:0 2px 6px 2px #00000026,0 1px 2px #0000004d;display:flex;flex-direction:column}
+#menu{position:absolute;right:0;top:44px;z-index:30;min-width:240px;max-height:calc(100dvh - 72px);overflow-y:auto;padding:8px 0;background:var(--bar);border-radius:8px;box-shadow:0 2px 6px 2px #00000026,0 1px 2px #0000004d;display:flex;flex-direction:column}
 #menu button{border:0;background:none;text-align:left;white-space:nowrap;padding:0 16px;min-height:40px;cursor:pointer;color:var(--ink)}
 #menu button:hover,#menu button:focus-visible{background:var(--hover);outline:0}
 #menu button.on{background:var(--tonal);color:var(--on-tonal)}
@@ -174,7 +175,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  #panel{position:absolute;right:0;top:0;bottom:0;z-index:8;box-shadow:0 4px 8px 3px #00000026,0 1px 3px #0000004d;border:0}
 }
 @media(max-width:1260px){
- h1{display:none}.pb[data-p=search] .lbl{display:none}.pb[data-p=search]{width:40px;padding:0}
+ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.pb[data-p=search] .lbl{display:none}.pb[data-p=search]{width:40px;padding:0}
  #props{gap:6px 14px}#props input[type=range]{width:72px}
 }
 @media(max-width:1000px){
@@ -194,16 +195,17 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  main{order:1;grid-template-columns:minmax(0,1fr)}
  #props{order:2;border:0;border-top:1px solid var(--soft);overflow-x:auto;padding:6px 12px;min-height:52px}
  #props.noprops,#hint{display:none}
- #props{gap:8px}#props select{width:88px}#props input[type=number]{width:56px}#props input[type=range]{width:56px}
+ #props{gap:8px}#props select{width:108px}#props input[type=number]{width:56px}#props input[type=range]{width:56px}
  nav{order:3;padding:4px 6px;padding-bottom:max(4px,env(safe-area-inset-bottom));border-top:1px solid var(--soft)}
  nav .tl{min-width:62px;min-height:56px;padding:4px 6px;border-radius:16px}nav .tl .lbl{display:block;font-size:12px}
  nav .sep{margin:12px 2px}
- h1,#bopen,header .sep,header .pb[data-p=merge],header .pb[data-p=form],.lbl2,.lbl3,.pb .lbl{display:none}
+ #bopen,header .sep,header .pb[data-p=merge],header .pb[data-p=form],.lbl2,.lbl3,.pb .lbl{display:none}
+ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #fname{display:block;flex:1;max-width:none;font-size:14px;margin:0 4px}
  .logo{width:24px;height:24px}
  #sidetog,.mi{display:inline-flex}.mi{display:block}
- #sidetog,header .pb,#more,#bsave{width:44px;min-height:44px;padding:0;border-color:transparent}
- header .pb{color:var(--mut)}header .pb.on{color:var(--on-tonal)}
+ #sidetog,header>.pb,#more,#bsave{width:44px;min-height:44px;padding:0;border-color:transparent}
+ header>.pb{color:var(--mut)}header>.pb.on{color:var(--on-tonal)}
  #bsave{border-radius:22px}
  #menu .mo{display:block}
  #menu{position:fixed;right:8px;top:56px}
@@ -219,6 +221,24 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  main:has(#panel:not([hidden])) #zbar{display:none}
  #zbar:has(#ocrst:not(:empty)) :is(#pn,.zsep){display:none}#zbar{max-width:calc(100vw - 16px)}#ocrst{overflow:hidden;text-overflow:ellipsis}
  dialog{padding:20px;border-radius:24px}
+}
+/* touch devices: every target at least 44px (Apple 44pt, Google 48dp guidance); last so it wins over the layout rules above */
+@media(pointer:coarse){
+ .h{width:28px;height:28px;right:-14px;bottom:-14px}
+ .b,#menu button,.sn,#sres button,#pact .b,#panel label.row,#pact label.ocrl{min-height:44px}
+ #panel input:not([type=checkbox]):not([type=color]),#panel select,#panel input[type=color]{height:44px}
+ #props input[type=number],#props select,#props input[type=color],#props .b{height:44px;min-height:44px}#props input[type=color]{width:44px;border-radius:22px}
+ #props input[type=range]{height:44px}
+ #zbar .ib,#pclose,#more,#pb,.osel .b,#mgl .b,header>.pb[data-p=search]{width:44px;min-height:44px}
+ .th label{padding:11px 12px}
+ nav .tl{min-width:60px;min-height:56px;padding:4px 6px;border-radius:16px}nav .tl .lbl{display:block;font-size:12px} /* no hover tooltips on touch: keep tool labels, the bar scrolls sideways */
+}
+/* phones held sideways: little height, so slimmer bars (targets stay 44px) */
+@media(pointer:coarse) and (max-height:520px){
+ header{padding-block:2px}
+ #props{min-height:48px;padding-block:2px}
+ nav .tl{min-height:48px;padding:2px 6px;gap:0}nav .tl svg{width:20px;height:20px}
+ #zbar{bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -256,16 +276,16 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <span id="hint"></span>
 </div>
 <main>
- <aside id="side">
+ <aside id="side" aria-label="Seitenübersicht">
   <div id="pact"></div>
   <small>Gilt für angehakte Seiten, sonst für die aktuelle. Ziehen zum Sortieren.</small>
   <div id="thumbs"></div>
  </aside>
  <section id="vw">
-  <section id="viewer" data-tool="select"><div class="empty"><b>easyPDF</b>Bibliotheken werden geladen …</div></section>
+  <section id="viewer" data-tool="select" tabindex="0" aria-label="Dokument"><div class="empty"><b>easyPDF</b>Bibliotheken werden geladen …</div></section>
   <div id="zbar"><button class="b ib" id="zout" aria-label="Verkleinern" title="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="zv">100 %</span><button class="b ib" id="zin" aria-label="Vergrößern" title="Vergrößern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>  <button class="b ib" id="zfit" aria-label="An Breite anpassen" title="An Breite anpassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M20 5v14M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></button>  <span class="zsep"></span><span id="pn">–</span><span id="ocrst" role="status"></span></div>
  </section>
- <aside id="panel" hidden></aside>
+ <aside id="panel" aria-label="Werkzeugbereich" hidden></aside>
 </main>
 <div id="msg" hidden></div>
 <dialog id="sigdlg">
