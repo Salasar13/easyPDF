@@ -3,7 +3,7 @@
 PDF-Editor als installierbare Web-App (PWA) – läuft komplett im Browser, auch offline.
 Deine PDFs werden ausschließlich auf deinem Gerät verarbeitet und nirgends hochgeladen.
 
-**App öffnen:** https://salasar13.github.io/easypdf/
+**App öffnen:** https://salasar13.github.io/easyPDF/
 
 ## Funktionen
 - Text hinzufügen, vorhandenen Text ändern, Textbausteine mit Platzhaltern ({Datum}, {Uhrzeit})
