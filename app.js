@@ -9,11 +9,14 @@ const STD={Helvetica:['Helvetica','HelveticaBold'],Times:['TimesRoman','TimesRom
 const I={select:'M5 3l14 8-6 2-3 6z',text:'M5 5h14M12 5v14M9 19h6',edtxt:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',high:'M4 21h16M7 16l9-9 3 3-9 9H7z',rect:'M4 6h16v12H4z',ellipse:'M3 12a9 6 0 1 0 18 0a9 6 0 1 0-18 0',line:'M5 19L19 5',arrow:'M5 19L19 5M10 5h9v9',pen:'M3 18c4-9 6 3 9-4s5-8 9-9',white:'M4 7h16v10H4zM8 11h8',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',sign:'M3 17c3-1 5-9 8-9s-1 9 2 9 3-4 5-4M3 21h18',stamp:'M9 3h6l-1 8h-4zM5 14h14v3H5zM6 21h12',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',rotl:'M4 4v5h5M4.6 9A8 8 0 1 1 6 17',rotr:'M20 4v5h-5M19.4 9A8 8 0 1 0 18 17',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M5 12l7 7 7-7',dup:'M8 8h12v12H8zM4 16V4h12',sopen:'M3 6h6l2 2h10v11H3z',scam:'M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7',simgs:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',smerge:'M8 8h12v12H8zM4 16V4h12',sblank:'M6 3h9l4 4v14H6zM15 3v4h4M12 11v6M9 14h6',del:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
 const SRC=[['open','PDF öffnen','Vom Gerät, aus Downloads oder dem Cloud-Speicher',()=>$('#fopen').click()],['cam','Foto aufnehmen','Ein Dokument mit der Kamera fotografieren',()=>$('#fcam').click()],['imgs','Bilder zu PDF','Fotos oder Bilder als Seiten verwenden',()=>$('#fimgs').click()],
-  ['merge','Dateien zusammenfügen','Mehrere PDFs und Bilder kombinieren',()=>{panel='merge';renderPanel();$('#mgadd').click()}],['blank','Leeres Dokument','Neue A4-Seite zum Beschreiben',()=>newBlank()]];
+  ['merge','Dateien zusammen\u00adfügen','Mehrere PDFs und Bilder kombinieren',()=>{panel='merge';renderPanel();$('#mgadd').click()}],['blank','Leeres Dokument','Neue A4-Seite zum Beschreiben',()=>newBlank()]];
+const ART='<svg viewBox="0 0 314 226" aria-hidden="true"><defs><linearGradient id="blatt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08c"/><stop offset=".45" stop-color="#ff8652"/><stop offset="1" stop-color="#f7642b"/></linearGradient></defs><rect x="92" y="42" width="112" height="150" rx="16" fill="#828d87" opacity=".45" transform="rotate(-13 157 113)"/><g transform="rotate(9 157 113)"><path d="M122 32h62l40 40v104a18 18 0 0 1-18 18h-84a18 18 0 0 1-18-18V50a18 18 0 0 1 18-18z" fill="url(#blatt)"/><path d="M184 32l40 40h-26a14 14 0 0 1-14-14z" fill="#ffd3bf"/><path d="M126 104h74M126 122h74M126 140h46" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/></g></svg>';
 const TOOLS=[['select','Auswählen'],['text','Text'],['edtxt','Text ändern'],['high','Markieren'],['rect','Rechteck'],['ellipse','Ellipse'],['line','Linie'],['arrow','Pfeil'],['pen','Freihand'],['white','Abdecken'],['image','Bild'],['sign','Unterschrift'],['stamp','Stempel']];
-const HINT={select:'Klicken wählt aus, Ziehen verschiebt, roter Punkt ändert die Größe. Doppelklick auf Text bearbeitet ihn. Entf löscht.',text:'Auf die Seite klicken und lostippen.',edtxt:'Auf eine vorhandene Textzeile klicken. Sie wird weiß abgedeckt und als bearbeitbarer Text darübergelegt.',high:'Bereich über dem Text aufziehen.',rect:'Rechteck aufziehen.',ellipse:'Ellipse aufziehen.',line:'Linie ziehen.',arrow:'Pfeil ziehen.',pen:'Mit gedrückter Taste zeichnen.',white:'Bereich aufziehen, um ihn weiß abzudecken. Nur optisch: der Text darunter bleibt in der Datei erhalten.',stamp:'Stempel wählen und auf die Seite klicken.',place:'Auf die Seite klicken, um es dort zu platzieren.'};
+const OBJ={text:'Text',stampobj:'Stempel',high:'Markierung',rect:'Rechteck',ellipse:'Ellipse',path:'Linie',white:'Abdeckung',image:'Bild'};
+const fillRanges=()=>document.querySelectorAll('#props [type=range]').forEach(r=>r.style.setProperty('--v',(r.value-r.min)/(r.max-r.min)));
+const HINT={select:'Klicken wählt aus, Ziehen verschiebt, orangefarbener Punkt ändert die Größe. Doppelklick auf Text bearbeitet ihn. Entf löscht.',text:'Auf die Seite klicken und lostippen.',edtxt:'Auf eine vorhandene Textzeile klicken. Sie wird weiß abgedeckt und als bearbeitbarer Text darübergelegt.',high:'Bereich über dem Text aufziehen.',rect:'Rechteck aufziehen.',ellipse:'Ellipse aufziehen.',line:'Linie ziehen.',arrow:'Pfeil ziehen.',pen:'Mit gedrückter Taste zeichnen.',white:'Bereich aufziehen, um ihn weiß abzudecken. Nur optisch: der Text darunter bleibt in der Datei erhalten.',stamp:'Stempel wählen und auf die Seite klicken.',place:'Auf die Seite klicken, um es dort zu platzieren.'};
 const PK={text:'c ff s b o',edtxt:'c ff s b o',stampobj:'c s o',high:'c o',rect:'c f w o',ellipse:'c f w o',line:'c w o',arrow:'c w o',pen:'c w o',path:'c w o',image:'o',place:'o',stamp:'st'};
-const HINT_TOUCH={select:'Tippen wählt aus, Ziehen verschiebt, roter Punkt ändert die Größe. Doppeltippen auf Text bearbeitet ihn.',text:'Auf die Seite tippen und lostippen.',edtxt:'Auf eine vorhandene Textzeile tippen. Sie wird abgedeckt und als bearbeitbarer Text darübergelegt.',stamp:'Stempel wählen und auf die Seite tippen.',place:'Auf die Seite tippen, um es dort zu platzieren.'};
+const HINT_TOUCH={select:'Tippen wählt aus, Ziehen verschiebt, orangefarbener Punkt ändert die Größe. Doppeltippen auf Text bearbeitet ihn.',text:'Auf die Seite tippen und lostippen.',edtxt:'Auf eine vorhandene Textzeile tippen. Sie wird abgedeckt und als bearbeitbarer Text darübergelegt.',stamp:'Stempel wählen und auf die Seite tippen.',place:'Auf die Seite tippen, um es dort zu platzieren.'};
 const STAMPS=[['GENEHMIGT','#1a7f37'],['ABGELEHNT','#e4002b'],['ENTWURF','#1f4fd1'],['VERTRAULICH','#e4002b'],['KOPIE','#1f4fd1'],['ERHALTEN','#1f4fd1',1],['ERLEDIGT','#1a7f37',1]];
 
 let S={pages:[],form:{},meta:{},flat:false}, srcs=[], imgs={}, undoS=[], redoS=[], chk=new Set();
@@ -39,6 +42,9 @@ const mk=(p,o)=>(o.id=uid(),p.objs.push(o),o);
 const hex=h=>L.rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255);
 const mctx=document.createElement('canvas').getContext('2d');
 const tw=(t,size,font,bold)=>{mctx.font=`${bold?700:400} 100px ${FAM[font]}`;return Math.max(...t.split('\n').map(l=>mctx.measureText(l).width))/100*size};
+// how far the letters really reach above and below the baseline, in pt
+const inkOf=(t,size,font,bold)=>{mctx.font=`${bold?700:400} 100px ${FAM[font]}`;const m=mctx.measureText(t.trim()?t:'Hg');return[m.actualBoundingBoxAscent*size/100,m.actualBoundingBoxDescent*size/100]};
+const fitInk=(el,o)=>{const l=o.text.split('\n'),b=BASE[o.font]*o.size;el.style.setProperty('--it',(b-inkOf(l[0],o.size,o.font,o.bold)[0])*z+'px');el.style.setProperty('--ib',(1.2*o.size-b-inkOf(l.at(-1),o.size,o.font,o.bold)[1])*z+'px')};
 function normPath(a){const xs=a.map(q=>q[0]),ys=a.map(q=>q[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(Math.max(...xs)-x,1),h=Math.max(Math.max(...ys)-y,1);return{x,y,w,h,pts:a.map(([u,v])=>[(u-x)/w,(v-y)/h])}}
 function head(pts,sw,sc){const[a,b]=pts.at(-2),[c,d]=pts.at(-1),g=Math.atan2(d-b,c-a),l=Math.max(9,sw*3.5)*sc;return[[c,d],[c-l*Math.cos(g-.45),d-l*Math.sin(g-.45)],[c-l*Math.cos(g+.45),d-l*Math.sin(g+.45)]]}
 
@@ -99,8 +105,8 @@ const vio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const p=pageOf(e.target.dataset.id);if(p){const[w,h]=dims(p);paint(e.target.querySelector('canvas'),p,Math.min(120/w,150/h)*devicePixelRatio)}}}),{root:$('#thumbs'),rootMargin:'300px 0px'});
 
 function renderAll(){
-  vio.disconnect();
-  if(!S.pages.length){V.innerHTML=`<div class="empty start"><img src="${$('.logo').src}" alt="" width="64" height="64"><b>Womit möchtest du starten?</b><div class="srcs">${SRC.map(([k,t,d])=>`<button class="src s-${k}" data-s="${k}">${ico('s'+k)}<span><strong>${t}</strong><small>${d}</small></span></button>`).join('')}</div><p class="hint2">Oder eine Datei hierher ziehen oder mit Strg+V einfügen.</p></div>`;V.querySelector('.srcs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)SRC.find(x=>x[0]===b.dataset.s)[3]()};renderThumbs();status();return}
+  vio.disconnect();document.body.classList.toggle('nodoc',!S.pages.length);
+  if(!S.pages.length){V.innerHTML=`<div class="start"><section class="hero"><div class="art">${ART}</div><h2>Womit möchtest du starten?</h2>${SRC.slice(0,1).map(([k,t,d])=>`<button class="b save" data-s="${k}" title="${d}">${ico('s'+k)}${t}</button>`).join('')}</section><div class="srcs">${SRC.slice(1).map(([k,t,d])=>`<button class="src s-${k}" data-s="${k}"><i>${ico('s'+k)}</i><span><strong>${t}</strong><small>${d}</small></span></button>`).join('')}</div><p class="hint2">Oder eine Datei hierher ziehen oder mit Strg+V einfügen.</p></div>`;V.querySelector('.start').onclick=e=>{const b=e.target.closest('[data-s]');if(b)SRC.find(x=>x[0]===b.dataset.s)[3]()};renderThumbs();status();return}
   V.innerHTML=S.pages.map(p=>`<div class="pg" data-id="${p.id}"><canvas></canvas><div class="ov"></div></div>`).join('');
   for(const p of S.pages){const el=pel(p.id),[w,h]=dims(p);el.style.width=w*z+'px';el.style.height=h*z+'px';vio.observe(el);drawOv(p)}
   renderThumbs();status();
@@ -109,11 +115,11 @@ function renderThumbs(){
   tio.disconnect();
   const T=$('#thumbs');
   T.innerHTML=S.pages.map((p,i)=>`<div class="th${i===cur?' cur':''}" data-id="${p.id}" draggable="true"><canvas></canvas><label><input type="checkbox" ${chk.has(p.id)?'checked':''} aria-label="Seite ${i+1} auswählen">${i+1}</label></div>`).join('');
-  for(const el of T.children){const p=pageOf(el.dataset.id),[w,h]=dims(p),s=Math.min(120/w,150/h),c=el.querySelector('canvas');c.style.width=w*s+'px';c.style.height=h*s+'px';tio.observe(el)}
+  for(const el of T.children){const p=pageOf(el.dataset.id),[w,h]=dims(p),s=Math.min(68/w,92/h),c=el.querySelector('canvas');c.style.width=w*s+'px';c.style.height=h*s+'px';tio.observe(el)}
 }
 function status(){
   if(cur>=S.pages.length)cur=Math.max(0,S.pages.length-1);
-  $('#pn').textContent=S.pages.length?`Seite ${cur+1} / ${S.pages.length}`:'–';
+  const n=S.pages.length;document.querySelectorAll('.rn').forEach(e=>e.textContent=n?cur+1:'');document.querySelectorAll('.pnt').forEach(e=>e.textContent=n?`Seite ${cur+1} von ${n}`:'');document.documentElement.style.setProperty('--p',n?(cur+1)/n:0);
   $('#zv').textContent=Math.round(z*100)+' %';
   document.querySelectorAll('.th').forEach((t,i)=>t.classList.toggle('cur',i===cur));
   $('#bundo').disabled=!undoS.length;$('#bredo').disabled=!redoS.length;
@@ -121,6 +127,7 @@ function status(){
   // show only the settings that apply to the selected object, else to the active tool
   const k=so?(so.o.type==='text'?(so.o.stamp?'stampobj':'text'):so.o.type):tool;
   const on=PK[k]??'';document.querySelectorAll('#props [data-k]').forEach(e=>e.hidden=!on.split(' ').includes(e.dataset.k));$('#props').classList.toggle('noprops',!on&&!s);
+  $('#ptitle').textContent=s?OBJ[k]:TOOLS.find(t=>t[0]===tool)?.[1]||'Platzieren';fillRanges();
 }
 function objHtml(o){
   const s=sel?.oid===o.id,k=s?' sel':'',hd=s&&o.type!=='text'?'<i class="h"></i>':'',W=o.w*z,H=o.h*z;
@@ -128,7 +135,7 @@ function objHtml(o){
   if(o.type==='text'){
     const b=o.stamp?o.size*.12*z:0,pd=o.stamp?o.size*.35*z:0;
     st+=`font:${o.bold?700:400} ${o.size*z}px ${FAM[o.font]};color:${o.color};`+(o.stamp?`border:${b}px solid ${o.color};padding:${pd}px;`:'');
-    return `<div class="o t${k}" data-o="${o.id}" style='${st}'>${esc(o.text)}</div>`;
+    return `<div class="o t${o.stamp?'':' ink'}${k}" data-o="${o.id}" style='${st}'>${esc(o.text)}</div>`;
   }
   st+=`width:${W}px;height:${H}px;`;
   if(o.type==='path'){
@@ -149,12 +156,12 @@ function drawOv(p){
   const ov=pel(p.id)?.querySelector('.ov');if(!ov)return;
   const ce=ov.querySelector('[contenteditable]');if(ce)ce.onblur=null;
   ov.innerHTML=p.objs.map(objHtml).join('');
-  for(const el of ov.querySelectorAll('.t')){const o=p.objs.find(x=>x.id===el.dataset.o);o.w=el.offsetWidth/z;o.h=el.offsetHeight/z;if(o.id===editing)wireEdit(el,o,p)}
+  for(const el of ov.querySelectorAll('.t')){const o=p.objs.find(x=>x.id===el.dataset.o);o.w=el.offsetWidth/z;o.h=el.offsetHeight/z;if(!o.stamp)fitInk(el,o);if(o.id===editing)wireEdit(el,o,p)}
   status();
 }
 function wireEdit(el,o,p){
   el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
-  el.oninput=()=>{o.text=el.innerText.replace(/\n$/,'');o.w=el.offsetWidth/z;o.h=el.offsetHeight/z};
+  el.oninput=()=>{o.text=el.innerText.replace(/\n$/,'');o.w=el.offsetWidth/z;o.h=el.offsetHeight/z;if(!o.stamp)fitInk(el,o)};
   el.onblur=()=>{editing=null;if(!o.text.trim()){p.objs.splice(p.objs.indexOf(o),1);sel=null}commit(editB);drawOv(p)};
   const f=()=>{el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)};
   if(ptype==='touch'&&pdown)addEventListener('pointerup',f,{once:true});else f(); // Android shows the keyboard only for focus inside a finished tap
@@ -173,27 +180,41 @@ function setTool(t){
   if(t==='image'){$('#fimg').click();return}
   if(t==='sign'){openSig();return}
   if(editing)document.activeElement.blur();
-  tool=t;if(t!=='place')pending=null;V.querySelectorAll('.hov').forEach(x=>x.remove());V.dataset.tool=t;
-  document.querySelectorAll('.tl[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='place'&&tool!=='place')back=tool;
+  placed=null;tool=t;if(t!=='place')pending=null;V.querySelectorAll('.hov').forEach(x=>x.remove());V.dataset.tool=t;
+  document.querySelectorAll('.tl[data-t]').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-pressed',b.dataset.t===t)});
 $('#hint').textContent=$('#hint').title=(matchMedia('(pointer:coarse)').matches&&HINT_TOUCH[t])||HINT[t]||'';
   $('#pc').value=t==='high'?D.hl:D.color;
   status();
 }
 function syncBar(){$('#pc').value=tool==='high'?D.hl:D.color;$('#ps').value=D.size;$('#pff').value=D.font;$('#pb').setAttribute('aria-pressed',D.bold)}
 function setZoom(nz,cx=V.clientWidth/2,cy=V.clientHeight/2){const k=Math.min(4,Math.max(.2,nz))/z,x=V.scrollLeft+cx,y=V.scrollTop+cy;z*=k;renderAll();V.scrollLeft=x*k-cx;V.scrollTop=y*k-cy} // keeps the point at (cx,cy) in place
-function fit(){const m=Math.max(...S.pages.map(p=>dims(p)[0]),1);z=Math.min(1.3,Math.max(.2,(V.clientWidth-(PHONE.matches?16:40))/m));renderAll()}
+function fit(){document.body.classList.toggle('nodoc',!S.pages.length);const m=Math.max(...S.pages.map(p=>dims(p)[0]),1);z=Math.min(1.3,Math.max(.2,(V.clientWidth-(PHONE.matches?24:60))/m));renderAll()}
 function goto(i){cur=i;const p=S.pages[i];p&&pel(p.id)?.scrollIntoView({block:'start'});status()}
 
 /* ---------- zeigerbedienung ---------- */
 // After a fast finger stroke (signature, pen) Chrome may treat the next tap as "stop the fling" and send no click.
 // A clean tap on a button that gets no click within 350ms is clicked by us; normal taps still click exactly once.
 let tapd=null;const TAPS='button,[role=menuitem]';
-addEventListener('pointerdown',e=>{const el=e.pointerType==='touch'&&e.target.closest?.(TAPS);tapd=el?{el,x:e.clientX,y:e.clientY,t:Date.now()}:null;if(el)el._clk=false},true);
-addEventListener('click',e=>{const el=e.target.closest?.(TAPS);if(el)el._clk=true},true);
-addEventListener('pointerup',e=>{const d=tapd;tapd=null;if(!d||e.target.closest?.(TAPS)!==d.el||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||Date.now()-d.t>800)return;setTimeout(()=>{if(!d.el._clk&&!d.el.disabled&&d.el.isConnected)d.el.click()},350)},true);
+addEventListener('pointerdown',e=>{const el=e.pointerType==='touch'&&e.target.closest?.(TAPS);tapd=el?{el,x:e.clientX,y:e.clientY,t:Date.now()}:null;if(el)el._tap=tapd},true);
+addEventListener('click',e=>{const el=e.target.closest?.(TAPS);if(el?._tap)el._tap.clk=true},true);
+addEventListener('pointerup',e=>{const d=tapd;tapd=null;if(!d||e.target.closest?.(TAPS)!==d.el||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||Date.now()-d.t>800)return;setTimeout(()=>{if(!d.clk&&!d.el.disabled&&d.el.isConnected)d.el.click()},350)},true);
 let ptype='mouse',pdown=false;
 addEventListener('pointerdown',e=>{ptype=e.pointerType;pdown=true},true);addEventListener('pointerup',()=>pdown=false,true);addEventListener('pointercancel',()=>pdown=false,true);
+// These tools stay active, so on touch they act on a finished tap: a swipe must still scroll the document.
+const TAP=['text','edtxt','stamp','place'];
 V.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!TAP.includes(tool)||grab(e)){press(e);return}
+  if(!e.isPrimary){tapEnd?.();return}
+  if(e.target.closest('.o')?.dataset.o===editing)return;
+  if(e.target.closest('.pg'))e.preventDefault(); // no emulated mouse events: they would take the focus from the new text
+  const up=u=>{tapEnd();if(Math.hypot(u.clientX-e.clientX,u.clientY-e.clientY)<10)press(e)};
+  tapEnd=()=>{removeEventListener('pointerup',up);removeEventListener('pointercancel',tapEnd);tapEnd=null};
+  addEventListener('pointerup',up);addEventListener('pointercancel',tapEnd);
+});
+let tapEnd=null,back='select',placed=null; // back: tool to return to after placing; placed: that object can be moved right away
+const grab=e=>e.target.classList.contains('h')||(placed&&e.target.closest('.o')?.dataset.o===placed);
+function press(e){
   const el=e.target.closest('.pg');if(!el||e.button>0)return;
   const p=pageOf(el.dataset.id);cur=S.pages.indexOf(p);
   const at=ev=>{const r=el.getBoundingClientRect();return[(ev.clientX-r.left)/z,(ev.clientY-r.top)/z]};
@@ -202,16 +223,19 @@ V.addEventListener('pointerdown',e=>{
   e.preventDefault();
   if(editing)document.activeElement.blur();
   const[x0,y0]=at(e),b=snap();let mv=null,fin=null;
-  if(tool==='select'||(tool==='text'&&o?.type==='text')){
+  // tapping text you already changed (or its cover) edits that text again instead of laying a second one on top
+  const own=['text','edtxt'].includes(tool)&&(o?.type==='text'?o:o?.cov&&p.objs.find(x=>x.type==='text'&&x.cov===o.cov));
+  if(own&&!grab(e)){edit(p,own,b);return}
+  if(tool==='select'||grab(e)){
     if(!o){select(null);status();return}
     const now=Date.now(),dbl=lastClick.id===o.id&&now-lastClick.t<400;lastClick={t:now,id:o.id};
-    if(o.type==='text'&&(dbl||tool==='text')){setTool('select');edit(p,o,b);return}
+    if(o.type==='text'&&dbl){edit(p,o,b);return}
     select(p,o);
     const ox=o.x,oy=o.y,ow=o.w,oh=o.h,rs=e.target.classList.contains('h');
     mv=ev=>{const[x,y]=at(ev);if(rs){o.w=Math.max(4,ow+x-x0);o.h=o.type==='image'?o.w*oh/ow:Math.max(o.type==='path'?1:4,oh+y-y0)}else{o.x=ox+x-x0;o.y=oy+y-y0}drawOv(p)};
   }else if(tool==='text'){
     const n=mk(p,{type:'text',x:x0,y:y0-D.size*.6,text:'',size:D.size,font:D.font,bold:D.bold,color:D.color,op:D.op});
-    setTool('select');edit(p,n,b);return;
+    edit(p,n,b);return;
   }else if(['rect','ellipse','high','white'].includes(tool)){
     const t=tool,n=mk(p,{type:t,x:x0,y:y0,w:0,h:0,color:t==='high'?D.hl:D.color,fill:D.fillOn?D.fill:'',sw:D.sw,op:t==='high'?.4:t==='white'?1:D.op});
     mv=ev=>{const[x,y]=at(ev);n.x=Math.min(x,x0);n.y=Math.min(y,y0);n.w=Math.abs(x-x0);n.h=Math.abs(y-y0);drawOv(p)};
@@ -221,27 +245,30 @@ V.addEventListener('pointerdown',e=>{
     mv=ev=>{const q=at(ev);if(t==='pen')pts.push(q);else pts[1]=q;Object.assign(n,normPath(pts));drawOv(p)};
     fin=()=>{if(pts.length<2||(n.w<3&&n.h<3)){p.objs.splice(p.objs.indexOf(n),1);drawOv(p)}else if(t!=='pen')select(p,n)};
   }else if(tool==='edtxt'){
-    hitText(p,x0,y0).then(h=>{
-      if(!h){msg('Hier ist kein Text. Bei Scans erst die Texterkennung abwarten (Anzeige oben rechts).');return}
-      mk(p,{type:'white',tag:'cover',x:h.x-1,y:h.y-1,w:h.w+2,h:h.h+2,op:1,fill:bgAt(p,h)});
-      const n=mk(p,{type:'text',text:h.str,size:h.size,font:h.font,bold:h.bold,color:'#000000',op:1,x:h.px,y:h.py-BASE[h.font]*h.size});
-      setTool('select');edit(p,n,b);
+    hitText(p,x0,y0).then(async h=>{
+      if(!h){msg('Hier ist kein Text. Bei Scans erst die Texterkennung abwarten (Anzeige über der Seite).');return}
+      const bg=bgAt(p,h),c=await tightBox(p,h,bg),cov=uid();if(editing)return; // second tap while measuring
+      el.querySelector('.hov')?.remove();
+      // under all other objects, so a cover never hides a line that was changed before
+      p.objs.splice(p.objs.findLastIndex(o=>o.base||o.tag==='cover'||o.tag==='wm')+1,0,{id:uid(),type:'white',tag:'cover',cov,x:h.x-1,y:c.y,w:h.w+2,h:c.h,op:1,fill:bg});
+      const n=mk(p,{type:'text',cov,text:h.str,size:h.size,font:h.font,bold:h.bold,color:'#000000',op:1,x:h.px,y:h.py-BASE[h.font]*h.size});
+      edit(p,n,b);
     });
     return;
   }else if(tool==='place'&&typeof pending==='object'&&pending){
     const s=pending,n=mk(p,{type:'text',text:fillPh(s.text),size:s.size,font:s.font,bold:s.bold,color:s.color,op:1,x:x0,y:y0-s.size*.6});
-    setTool('select');select(p,n);commit(b);return;
+    setTool(back);placed=n.id;select(p,n);commit(b);return;
   }else if(tool==='place'&&pending){
     const im=imgs[pending],s=Math.min(1,(im.sig?180:240)/Math.max(im.w,im.h)),w=im.w*s,h=im.h*s;
     const n=mk(p,{type:'image',img:pending,x:x0-w/2,y:y0-h/2,w,h,op:D.op});
-    setTool('select');select(p,n);commit(b);return;
+    setTool(back);placed=n.id;select(p,n);commit(b);return;
   }else if(tool==='stamp'){
     const[t,c,dt]=STAMPS[$('#stp').value],n=mk(p,{type:'text',stamp:true,text:dt?t+' '+new Date().toLocaleDateString('de-DE'):t,size:18,font:'Helvetica',bold:true,color:c,op:1});
     n.x=x0;n.y=y0;drawOv(p);n.x-=n.w/2;n.y-=n.h/2;select(p,n);commit(b);return;
   }
   const move=ev=>mv?.(ev),up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);fin?.();commit(b);status()};
   addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
-});
+}
 let hv=0;V.addEventListener('pointermove',e=>{
   if(tool!=='edtxt'||e.buttons)return;const el=e.target.closest('.pg');if(!el)return;
   const t=++hv,p=pageOf(el.dataset.id),r=el.getBoundingClientRect();
@@ -281,6 +308,7 @@ $('#pff').onchange=e=>{D.font=e.target.value;prop(o=>{if(o.type==='text')o.font=
 $('#ps').oninput=e=>{const v=+e.target.value;if(v<4||v>200)return;D.size=v;prop(o=>{if(o.type==='text')o.size=v})};
 $('#pb').onclick=()=>{const s=selObj(),v=!(s?.o.type==='text'?s.o.bold:D.bold);D.bold=v;$('#pb').setAttribute('aria-pressed',v);prop(o=>{if(o.type==='text')o.bold=v})};
 $('#po').oninput=e=>{D.op=+e.target.value;prop(o=>o.op=D.op)};
+$('#props').addEventListener('input',fillRanges);
 $('#odup').innerHTML=ico('dup');$('#odel').innerHTML=ico('del');$('#odel').onclick=delSel;$('#odup').onclick=dupSel;
 
 /* ---------- seiten ---------- */
@@ -296,7 +324,7 @@ const PA={
 function pageOp(f){const t=targets();if(!t.length)return;const b=snap();f(t);commit(b);sel=null;renderAll()}
 function rotate(d){const t=targets();pageOp(t=>t.forEach(p=>{const[dw,dh]=dims(p);p.objs.forEach(o=>rotObj(o,d,dw,dh));p.rot=(p.rot+d+360)%360}));scanPages(t)}
 function movePages(d){pageOp(t=>{const a=S.pages;if(d<0){for(let i=1;i<a.length;i++)if(t.includes(a[i])&&!t.includes(a[i-1]))[a[i-1],a[i]]=[a[i],a[i-1]]}else{for(let i=a.length-2;i>=0;i--)if(t.includes(a[i])&&!t.includes(a[i+1]))[a[i],a[i+1]]=[a[i+1],a[i]]}cur=a.indexOf(t[0])});goto(cur)}
-$('#pact').innerHTML=Object.entries(PA).map(([k,[l]])=>`<button class="b" data-a="${k}" title="${l}" aria-label="${l}">${ico(k)}</button>`).join('')+'<button class="b wide" id="bext">Als PDF extrahieren</button><button class="b wide" id="bocr">Text erkennen (OCR)</button><label class="wide ocrl"><input type="checkbox" id="ocrauto">Scans automatisch erkennen</label>';
+$('#pact').innerHTML=Object.entries(PA).map(([k,[l]])=>`<button class="b" data-a="${k}" title="${l}" aria-label="${l}">${ico(k)}</button>`).join('')+'<button class="b wide" id="bext" title="Als eigene PDF speichern">Extrahieren</button><button class="b wide" id="bocr">Text erkennen</button><label class="wide ocrl"><input type="checkbox" id="ocrauto">Scans automatisch erkennen</label>';
 $('#pact').onclick=e=>{const a=e.target.closest('[data-a]');if(a)PA[a.dataset.a][1]()};
 $('#bocr').onclick=()=>{const t=targets().filter(p=>p.src>=0||hasImg(p));if(!t.length){msg('Auf dieser Seite gibt es nichts zu erkennen.');return}scanPages(t,true)};
 $('#ocrauto').checked=ocrAuto;$('#ocrauto').onchange=e=>{ocrAuto=e.target.checked;try{localStorage.setItem('pdfw-ocr',ocrAuto?'1':'0')}catch(err){}if(ocrAuto)scanPages(S.pages)};
@@ -352,8 +380,8 @@ if('launchQueue'in window)launchQueue.setConsumer(async p=>{if(p.files?.length)h
   const c=await caches.open('pdfw-share'),fs=[];
   for(const r of (await c.keys()).sort((a,b)=>a.url.localeCompare(b.url,'en',{numeric:true}))){const res=await c.match(r),u=new URL(r.url);fs.push(new File([await res.blob()],u.searchParams.get('name')||'datei.pdf',{type:res.headers.get('content-type')||''}));await c.delete(r)}
   if(fs.length)handleFiles(fs);})().catch(()=>msg('Die geteilte Datei konnte nicht geöffnet werden.'));
-// the app moved from /pdf-werkstatt/ to /easypdf/: point installed copies of the old address there
-if(location.hostname==='salasar13.github.io'&&location.pathname.startsWith('/pdf-werkstatt'))fetch('/easypdf/manifest.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)return;const d=document.createElement('div');d.id='moved';d.innerHTML='<span>easyPDF hat eine neue Adresse. Bitte dort neu installieren und diese App danach entfernen. Deine Textbausteine bleiben erhalten.</span><a class="b save" href="https://salasar13.github.io/easypdf/" target="_blank" rel="noopener">Neue Adresse öffnen</a>';document.body.prepend(d)}).catch(()=>{});
+// the app moved from /pdf-werkstatt/ to /easyPDF/: point installed copies of the old address there
+if(location.hostname==='salasar13.github.io'&&location.pathname.startsWith('/pdf-werkstatt'))fetch('/easyPDF/manifest.webmanifest',{cache:'no-store'}).then(r=>{if(!r.ok)return;const d=document.createElement('div');d.id='moved';d.innerHTML='<span>easyPDF hat eine neue Adresse. Bitte dort neu installieren und diese App danach entfernen. Deine Textbausteine bleiben erhalten.</span><a class="b save" href="https://salasar13.github.io/easyPDF/" target="_blank" rel="noopener">Neue Adresse öffnen</a>';document.body.prepend(d)}).catch(()=>{});
 addEventListener('beforeunload',e=>{if(undoS.length){e.preventDefault();e.returnValue=''}});
 $('#fcam').onchange=$('#fimgs').onchange=e=>{const f=[...e.target.files];e.target.value='';imagesToPdf(f)};
 async function handleFiles(fs){
@@ -432,11 +460,31 @@ function bgAt(p,b){
   return'#'+[0,1,2].map(i=>best[i].toString(16).padStart(2,'0')).join('');
 }
 async function hitText(p,x,y){
-  const h=(await linesOf(p)).find(l=>x>=l.x-1&&x<=l.x+l.w+1&&y>=l.y-1&&y<=l.y+l.h+1);if(!h)return null;
+  const mid=l=>Math.abs(y-(l.py-l.size*.3)),h=(await linesOf(p)).filter(l=>x>=l.x-1&&x<=l.x+l.w+1&&y>=l.y-1&&y<=l.y+l.h+1).sort((a,b)=>mid(a)-mid(b))[0];if(!h)return null;
   if(h.ocr)return{...h,font:'Helvetica',bold:false};
   let fo=null;try{fo=(await srcs[p.src].pdf.getPage(p.idx+1)).commonObjs.get(h.fn)}catch(err){} // font is known once the page was rendered
   const fam=h.fam+' '+(fo?.name||'');
-  return{...h,bold:!!fo?.bold||/bold|black|heavy|semibold/i.test(fo?.name||''),font:/mono|courier/i.test(fam)?'Courier':/times|roman|georgia|garamond|(^|[^-])serif/i.test(fam)&&!/sans/i.test(fam)?'Times':'Helvetica'};
+  const r={...h,bold:!!fo?.bold||/bold|black|heavy|semibold/i.test(fo?.name||''),font:/mono|courier/i.test(fam)?'Courier':/times|roman|georgia|garamond|(^|[^-])serif/i.test(fam)&&!/sans/i.test(fam)?'Times':'Helvetica'},[a,d]=inkOf(h.str,h.size,r.font,r.bold);
+  return{...r,y:h.py-a,h:a+d};
+}
+// The document's own font can be a little taller or flatter than ours: take the exact top and bottom of the letters from the rendered page.
+async function tightBox(p,h,bg){
+  if(h.ocr)return h; // OCR boxes already end at the letters
+  try{
+    const s=Math.min(6,4000/h.w),pad=h.size*.15,x0=h.x-1,y0=h.y-pad,c=document.createElement('canvas');c.width=Math.ceil((h.w+2)*s);c.height=Math.ceil((h.h+2*pad)*s);
+    const x=c.getContext('2d',{willReadFrequently:true}),pg=await srcs[p.src].pdf.getPage(p.idx+1);
+    await pg.render({canvasContext:x,viewport:pg.getViewport({scale:s,rotation:tot(p),offsetX:-x0*s,offsetY:-y0*s})}).promise;
+    const D=x.getImageData(0,0,c.width,c.height).data,B=[1,3,5].map(i=>parseInt(bg.slice(i,i+2),16)),W=c.width*4,H=c.height;
+    const ink=r=>{for(let i=r*W;i<(r+1)*W;i+=4)if(Math.abs(D[i]-B[0])+Math.abs(D[i+1]-B[1])+Math.abs(D[i+2]-B[2])>40)return true;return false};
+    const near=h.size*.04*s,mt=pad*s,mb=(pad+h.h)*s;let lo=0,hi=H-1; // lo/hi: letters of the lines above and below
+    for(const n of await linesOf(p)){if(n.x>h.x+h.w||n.x+n.w<h.x||Math.abs(n.py-h.py)<h.size*.4)continue;const[a,d]=inkOf(n.str,n.size,h.font,h.bold);if(n.py<h.py)lo=Math.max(lo,Math.min(mt,(n.py+d-y0)*s));else hi=Math.min(hi,Math.max(mb,(n.py-a-y0)*s))}
+    lo=Math.floor(lo);hi=Math.min(H-1,Math.ceil(hi));let t=Math.max(lo,Math.floor(mt-near)),b=Math.min(hi,Math.ceil(mb+near));
+    // letters reach past the estimate: follow them outwards; empty rows: move inwards. A gap ends it, so the next line is never included
+    if(ink(t))while(t>lo&&ink(t-1))t--;else while(t<b&&!ink(t))t++;
+    if(ink(b))while(b<hi&&ink(b+1))b++;else while(b>t&&!ink(b))b--;
+    if(t>0&&!ink(t-1))t--;if(b<H-1&&!ink(b+1))b++; // one free row (1/6 pt) for the soft edge of the letters
+    return b>t?{...h,y:y0+t/s,h:(b+1-t)/s}:h;
+  }catch(e){return h}
 }
 async function search(q){
   hits=[];q=q.trim().toLowerCase();if(!q)return;
@@ -532,7 +580,7 @@ const PANELS={
 };
 function renderPanel(){
   const P=$('#panel');document.querySelectorAll('.pb').forEach(b=>b.classList.toggle('on',b.dataset.p===panel));
-  P.hidden=!panel;if(!panel)return;
+  P.hidden=!panel;P.dataset.p=panel;if(!panel)return;
   P.innerHTML=`<div class="ph"><h2>${TITLES[panel]}</h2><button class="b" id="pclose" aria-label="Schließen">✕</button></div>`+PANELS[panel]();
   $('#pclose').onclick=()=>{panel='';renderPanel()};
   if(panel==='merge'){
@@ -674,8 +722,8 @@ $('#fsnip').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 
 /* ---------- start ---------- */
 $('#tools').innerHTML=TOOLS.map(([k,l])=>`<button class="tl" data-t="${k}" title="${l}" aria-label="${l}">${ico(k)}<span class="lbl">${l}</span></button>`).join('');
-$('#tools').parentElement.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t)setTool(t.dataset.t)});
-$('#bundo').innerHTML=ico('undo')+'<span class="lbl">Zurück</span>';$('#bredo').innerHTML=ico('redo')+'<span class="lbl">Vor</span>';$('#bundo').ariaLabel='Rückgängig';$('#bredo').ariaLabel='Wiederholen';
+$('#tools').parentElement.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){if(t.dataset.t!=='select')select(null);setTool(t.dataset.t)}});
+$('#bundo').innerHTML=ico('undo');$('#bredo').innerHTML=ico('redo');
 $('#bundo').onclick=undo;$('#bredo').onclick=redo;
 $('#zin').onclick=()=>setZoom(z*1.2);$('#zout').onclick=()=>setZoom(z/1.2);$('#zfit').onclick=fit;
 $('#stp').innerHTML=STAMPS.map(([t,,d],i)=>`<option value="${i}">${t}${d?' + Datum':''}</option>`).join('');
