@@ -6,15 +6,17 @@ pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
 const FAM={Helvetica:'Helvetica,Arial,sans-serif',Times:'"Times New Roman",Times,serif',Courier:'"Courier New",Courier,monospace'};
 const BASE={Helvetica:.947,Times:.937,Courier:.866}; // baseline offset in em at line-height 1.2
 const STD={Helvetica:['Helvetica','HelveticaBold'],Times:['TimesRoman','TimesRomanBold'],Courier:['Courier','CourierBold']};
-const I={select:'M5 3l14 8-6 2-3 6z',text:'M5 5h14M12 5v14M9 19h6',edtxt:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',high:'M4 21h16M7 16l9-9 3 3-9 9H7z',rect:'M4 6h16v12H4z',ellipse:'M3 12a9 6 0 1 0 18 0a9 6 0 1 0-18 0',line:'M5 19L19 5',arrow:'M5 19L19 5M10 5h9v9',pen:'M3 18c4-9 6 3 9-4s5-8 9-9',white:'M4 7h16v10H4zM8 11h8',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',sign:'M3 17c3-1 5-9 8-9s-1 9 2 9 3-4 5-4M3 21h18',stamp:'M9 3h6l-1 8h-4zM5 14h14v3H5zM6 21h12',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',rotl:'M4 4v5h5M4.6 9A8 8 0 1 1 6 17',rotr:'M20 4v5h-5M19.4 9A8 8 0 1 0 18 17',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M5 12l7 7 7-7',dup:'M8 8h12v12H8zM4 16V4h12',del:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'};
+const I={select:'M5 3l14 8-6 2-3 6z',text:'M5 5h14M12 5v14M9 19h6',edtxt:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',high:'M4 21h16M7 16l9-9 3 3-9 9H7z',rect:'M4 6h16v12H4z',ellipse:'M3 12a9 6 0 1 0 18 0a9 6 0 1 0-18 0',line:'M5 19L19 5',arrow:'M5 19L19 5M10 5h9v9',pen:'M3 18c4-9 6 3 9-4s5-8 9-9',white:'M4 7h16v10H4zM8 11h8',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',sign:'M3 17c3-1 5-9 8-9s-1 9 2 9 3-4 5-4M3 21h18',stamp:'M9 3h6l-1 8h-4zM5 14h14v3H5zM6 21h12',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',rotl:'M4 4v5h5M4.6 9A8 8 0 1 1 6 17',rotr:'M20 4v5h-5M19.4 9A8 8 0 1 0 18 17',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M5 12l7 7 7-7',dup:'M8 8h12v12H8zM4 16V4h12',sopen:'M3 6h6l2 2h10v11H3z',scam:'M4 8h4l2-3h4l2 3h4v11H4zM12 16.5a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7',simgs:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',smerge:'M8 8h12v12H8zM4 16V4h12',sblank:'M6 3h9l4 4v14H6zM15 3v4h4M12 11v6M9 14h6',del:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const SRC=[['open','PDF öffnen','Vom Gerät, aus Downloads oder dem Cloud-Speicher',()=>$('#fopen').click()],['cam','Foto aufnehmen','Ein Dokument mit der Kamera fotografieren',()=>$('#fcam').click()],['imgs','Bilder zu PDF','Fotos oder Bilder als Seiten verwenden',()=>$('#fimgs').click()],
+  ['merge','Dateien zusammenfügen','Mehrere PDFs und Bilder kombinieren',()=>{panel='merge';renderPanel();$('#mgadd').click()}],['blank','Leeres Dokument','Neue A4-Seite zum Beschreiben',()=>newBlank()]];
 const TOOLS=[['select','Auswählen'],['text','Text'],['edtxt','Text ändern'],['high','Markieren'],['rect','Rechteck'],['ellipse','Ellipse'],['line','Linie'],['arrow','Pfeil'],['pen','Freihand'],['white','Abdecken'],['image','Bild'],['sign','Unterschrift'],['stamp','Stempel']];
 const HINT={select:'Klicken wählt aus, Ziehen verschiebt, roter Punkt ändert die Größe. Doppelklick auf Text bearbeitet ihn. Entf löscht.',text:'Auf die Seite klicken und lostippen.',edtxt:'Auf eine vorhandene Textzeile klicken. Sie wird weiß abgedeckt und als bearbeitbarer Text darübergelegt.',high:'Bereich über dem Text aufziehen.',rect:'Rechteck aufziehen.',ellipse:'Ellipse aufziehen.',line:'Linie ziehen.',arrow:'Pfeil ziehen.',pen:'Mit gedrückter Taste zeichnen.',white:'Bereich aufziehen, um ihn weiß abzudecken. Nur optisch: der Text darunter bleibt in der Datei erhalten.',stamp:'Stempel wählen und auf die Seite klicken.',place:'Auf die Seite klicken, um es dort zu platzieren.'};
 const PK={text:'c ff s b o',edtxt:'c ff s b o',stampobj:'c s o',high:'c o',rect:'c f w o',ellipse:'c f w o',line:'c w o',arrow:'c w o',pen:'c w o',path:'c w o',image:'o',place:'o',stamp:'st'};
 const STAMPS=[['GENEHMIGT','#1a7f37'],['ABGELEHNT','#e4002b'],['ENTWURF','#1f4fd1'],['VERTRAULICH','#e4002b'],['KOPIE','#1f4fd1'],['ERHALTEN','#1f4fd1',1],['ERLEDIGT','#1a7f37',1]];
 
 let S={pages:[],form:{},meta:{},flat:false}, srcs=[], imgs={}, undoS=[], redoS=[], chk=new Set();
-let z=1, tool='select', sel=null, editing=null, editB='', cur=0, pending=null, fname='', panel='', isSample=false, pdirty=false, lastClick={t:0,id:''};
+let z=1, tool='select', sel=null, editing=null, editB='', cur=0, pending=null, fname='', panel='', pdirty=false, lastClick={t:0,id:''};
 const D={color:'#e4002b',hl:'#ffd400',fill:'#ffffff',fillOn:false,sw:2,size:14,font:'Helvetica',bold:false,op:1};
 const PHONE=matchMedia('(max-width:680px),(pointer:coarse) and (max-height:520px)');
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -47,7 +49,7 @@ async function addSource(bytes,name){
   for(let i=0;i<pdf.numPages;i++){const pg=await pdf.getPage(i+1),[x0,y0,x1,y1]=pg.view;pages.push({id:uid(),src:si,idx:i,base:pg.rotate||0,rot:0,w:x1-x0,h:y1-y0,objs:[]})}
   return pages;
 }
-async function openPdf(bytes,name,sample=false){
+async function openPdf(bytes,name){
   const old=srcs;srcs=[];
   try{S={pages:await addSource(bytes,name),form:{},meta:{},flat:false}}
   catch(e){srcs=old;msg(e.name==='PasswordException'?'Passwortgeschützte PDFs werden nicht unterstützt.':'Die Datei konnte nicht geöffnet werden: '+e.message);return}
@@ -55,8 +57,8 @@ async function openPdf(bytes,name,sample=false){
   const lib=srcs[0].lib;
   if(lib)S.meta={title:lib.getTitle()||'',author:lib.getAuthor()||'',subject:lib.getSubject()||'',keywords:lib.getKeywords()||''};
   else msg('Hinweis: Diese PDF ist verschlüsselt oder beschädigt. Sie kann angezeigt, aber nicht gespeichert werden.',7000);
-  undoS=[];redoS=[];chk.clear();sel=null;cur=0;fname=name;isSample=sample;
-  $('#fname').textContent=sample?'Beispieldokument (Muster)':name;
+  undoS=[];redoS=[];chk.clear();sel=null;cur=0;fname=name;
+  $('#fname').textContent=name;
   fit();renderPanel();V.scrollTop=0;scanPages(S.pages);
 }
 async function appendPdfs(files){
@@ -96,7 +98,7 @@ const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const
 
 function renderAll(){
   vio.disconnect();
-  if(!S.pages.length){V.innerHTML='<div class="empty"><b>Keine Seiten</b>Ziehe eine PDF hierher oder <button class="b save" id="eopen">PDF öffnen</button></div>';$('#eopen').onclick=()=>$('#fopen').click();renderThumbs();status();return}
+  if(!S.pages.length){V.innerHTML=`<div class="empty start"><img src="${$('.logo').src}" alt="" width="64" height="64"><b>Womit möchtest du starten?</b><div class="srcs">${SRC.map(([k,t,d])=>`<button class="src s-${k}" data-s="${k}">${ico('s'+k)}<span><strong>${t}</strong><small>${d}</small></span></button>`).join('')}</div><p class="hint2">Oder eine Datei hierher ziehen oder mit Strg+V einfügen.</p></div>`;V.querySelector('.srcs').onclick=e=>{const b=e.target.closest('[data-s]');if(b)SRC.find(x=>x[0]===b.dataset.s)[3]()};renderThumbs();status();return}
   V.innerHTML=S.pages.map(p=>`<div class="pg" data-id="${p.id}"><canvas></canvas><div class="ov"></div></div>`).join('');
   for(const p of S.pages){const el=pel(p.id),[w,h]=dims(p);el.style.width=w*z+'px';el.style.height=h*z+'px';vio.observe(el);drawOv(p)}
   renderThumbs();status();
@@ -116,7 +118,7 @@ function status(){
   const so=selObj(),s=!!so;$('#odel').hidden=!s;$('#odup').hidden=!s;
   // show only the settings that apply to the selected object, else to the active tool
   const k=so?(so.o.type==='text'?(so.o.stamp?'stampobj':'text'):so.o.type):tool;
-  const on=PK[k]??'';document.querySelectorAll('#props [data-k]').forEach(e=>e.hidden=!on.split(' ').includes(e.dataset.k));$('#props').classList.toggle('empty',!on&&!s);
+  const on=PK[k]??'';document.querySelectorAll('#props [data-k]').forEach(e=>e.hidden=!on.split(' ').includes(e.dataset.k));$('#props').classList.toggle('noprops',!on&&!s);
 }
 function objHtml(o){
   const s=sel?.oid===o.id,k=s?' sel':'',hd=s&&o.type!=='text'?'<i class="h"></i>':'',W=o.w*z,H=o.h*z;
@@ -310,7 +312,14 @@ function imgPage(id,sz){
 }
 const isPdf=f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
 let mg=[];const mgOpt={sz:'a4',to:'new'};
-async function runMerge(){
+function resetDoc(pages,name,old){
+  old.forEach(x=>x.pdf.destroy());cache.clear();resetText();
+  S={pages,form:{},meta:{},flat:false};undoS=[];redoS=[];chk.clear();sel=null;cur=0;fname=name;$('#fname').textContent=name;
+  fit();V.scrollTop=0;renderPanel();
+}
+function newBlank(){const old=srcs;srcs=[];resetDoc([{id:uid(),src:-1,idx:0,base:0,rot:0,w:595.28,h:841.89,objs:[]}],'Neues Dokument.pdf',old)}
+async function imagesToPdf(files){if(!files.length)return;const t=mgOpt.to;mg=[...files];mgOpt.to='new';await runMerge(files.length>1?'Bilder.pdf':'Foto.pdf');mgOpt.to=t}
+async function runMerge(name='Zusammengefasst.pdf'){
   const files=[...mg],fresh=mgOpt.to==='new'||!S.pages.length,b=snap(),old=srcs,out=[],bad=[];
   if(fresh)srcs=[];
   for(const[k,f]of files.entries()){
@@ -319,9 +328,7 @@ async function runMerge(){
   }
   if(!out.length){if(fresh)srcs=old;msg('Keine der Dateien konnte gelesen werden.',6000);return}
   if(fresh){
-    old.forEach(x=>x.pdf.destroy());cache.clear();resetText();
-    S={pages:out,form:{},meta:{},flat:false};undoS=[];redoS=[];chk.clear();sel=null;cur=0;fname='Zusammengefasst.pdf';isSample=false;$('#fname').textContent=fname;
-    fit();V.scrollTop=0;
+    resetDoc(out,name,old);
   }else{const at=mgOpt.to==='cur'?Math.min(cur+1,S.pages.length):S.pages.length;S.pages.splice(at,0,...out);commit(b);renderAll();goto(at)}
   mg=[];renderPanel();scanPages(out);
   msg(`${files.length-bad.length} Dateien zu ${S.pages.length} Seiten zusammengefügt.`+(bad.length?' Nicht lesbar: '+bad.join(', '):''),bad.length?9000:4000);
@@ -329,12 +336,23 @@ async function runMerge(){
 $('#fimg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{pending=await loadImg(f);setTool('place')}catch(err){msg('Das Bild konnte nicht gelesen werden.')}};
 V.addEventListener('dragover',e=>{if(dragId||!e.dataTransfer.types.includes('Files'))return;e.preventDefault();V.classList.add('drop')});
 V.addEventListener('dragleave',e=>{if(e.target===V)V.classList.remove('drop')});
-V.addEventListener('drop',async e=>{
-  if(dragId||!e.dataTransfer.files.length)return;e.preventDefault();V.classList.remove('drop');
-  const fs=[...e.dataTransfer.files],pdfs=fs.filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)),ims=fs.filter(f=>f.type.startsWith('image/'));
-  if(pdfs.length){if(isSample||!S.pages.length){const f=pdfs.shift();await openPdf(new Uint8Array(await f.arrayBuffer()),f.name)}if(pdfs.length)await appendPdfs(pdfs)}
-  if(ims.length&&S.pages.length){pending=await loadImg(ims[0]);setTool('place');msg('Klicke auf die Seite, um das Bild zu platzieren.')}
-});
+V.addEventListener('drop',e=>{if(dragId||!e.dataTransfer.files.length)return;e.preventDefault();V.classList.remove('drop');handleFiles([...e.dataTransfer.files])});
+addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(!fs.length||editing||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();handleFiles(fs)});
+// files handed over by the OS: "open with" (launchQueue) and the share sheet (stored by the service worker)
+if('launchQueue'in window)launchQueue.setConsumer(async p=>{if(p.files?.length)handleFiles(await Promise.all(p.files.map(h=>h.getFile())))});
+(async()=>{const n=+new URLSearchParams(location.search).get('share');if(!n||!self.caches)return;history.replaceState(null,'',location.pathname);
+  const c=await caches.open('pdfw-share'),fs=[];
+  for(const r of (await c.keys()).sort((a,b)=>a.url.localeCompare(b.url,'en',{numeric:true}))){const res=await c.match(r),u=new URL(r.url);fs.push(new File([await res.blob()],u.searchParams.get('name')||'datei.pdf',{type:res.headers.get('content-type')||''}));await c.delete(r)}
+  if(fs.length)handleFiles(fs);})().catch(()=>msg('Die geteilte Datei konnte nicht geöffnet werden.'));
+addEventListener('beforeunload',e=>{if(undoS.length){e.preventDefault();e.returnValue=''}});
+$('#fcam').onchange=$('#fimgs').onchange=e=>{const f=[...e.target.files];e.target.value='';imagesToPdf(f)};
+async function handleFiles(fs){
+  const pdfs=fs.filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)),ims=fs.filter(f=>f.type.startsWith('image/'));
+  if(pdfs.length){if(!S.pages.length){const f=pdfs.shift();await openPdf(new Uint8Array(await f.arrayBuffer()),f.name)}if(pdfs.length)await appendPdfs(pdfs)}
+  if(!ims.length)return;
+  if(!S.pages.length)return imagesToPdf(ims);
+  pending=await loadImg(ims[0]);setTool('place');msg('Tippe oder klicke auf die Seite, um das Bild zu platzieren.');
+}
 
 /* ---------- unterschrift ---------- */
 const sc=$('#sigc'),sx=sc.getContext('2d');let sigPrev=null;
@@ -492,7 +510,7 @@ function renderPanel(){
     $('#mgl').onclick=e=>{const m=e.target.closest('[data-mv]'),r=e.target.closest('[data-rm]');
       if(m){const i=+m.dataset.mv,j=i+ +m.dataset.d;[mg[i],mg[j]]=[mg[j],mg[i]]}else if(r)mg.splice(+r.dataset.rm,1);else return;renderPanel()};
     $('#mgsz').onchange=e=>mgOpt.sz=e.target.value;$('#mgto').onchange=e=>mgOpt.to=e.target.value;
-    $('#mgok').onclick=runMerge;
+    $('#mgok').onclick=()=>runMerge();
     P.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()};
     P.ondrop=e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();mg.push(...e.dataTransfer.files);renderPanel()};
   }else P.ondragover=P.ondrop=null;
@@ -628,38 +646,6 @@ $('#zin').onclick=()=>setZoom(z*1.2);$('#zout').onclick=()=>setZoom(z/1.2);$('#z
 $('#stp').innerHTML=STAMPS.map(([t,,d],i)=>`<option value="${i}">${t}${d?' + Datum':''}</option>`).join('');
 setTool('select');
 
-async function sample(){
-  const d=await L.PDFDocument.create(),f=await d.embedFont(L.StandardFonts.Helvetica),fb=await d.embedFont(L.StandardFonts.HelveticaBold),k=L.rgb(.07,.07,.07),g=L.rgb(.42,.42,.42),red=L.rgb(.894,0,.169);
-  d.setTitle('Angebot 2026-118');d.setAuthor('Nordlicht Studio');
-  const p=d.addPage([595.28,841.89]),T=(t,x,y,s=11,ft=f,c=k)=>p.drawText(t,{x,y,size:s,font:ft,color:c});
-  p.drawRectangle({x:0,y:772,width:595.28,height:70,color:k});T('Nordlicht Studio GmbH',48,800,18,fb,L.rgb(1,1,1));T('Hafenstraße 12 · 20457 Hamburg',330,802,10,f,L.rgb(.8,.8,.8));
-  T('Angebot Nr. 2026-118',48,700,26,fb);T('18. Dezember 2026 · gültig bis 31. Januar 2027',48,676,11,f,g);
-  ['Sehr geehrte Damen und Herren,','vielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen die Neugestaltung Ihres','Internetauftritts zu folgenden Konditionen an:'].forEach((t,i)=>T(t,48,630-i*17));
-  p.drawLine({start:{x:48,y:560},end:{x:547,y:560},thickness:1.2,color:k});T('Leistung',48,566,10,fb);T('Menge',360,566,10,fb);T('Preis',490,566,10,fb);
-  [['Konzept und Workshop','1','1.800,00 €'],['Gestaltung von 8 Seiten','8','4.400,00 €'],['Umsetzung und Test','1','3.950,00 €'],['Schulung des Teams','2','640,00 €']].forEach(([a,b,c],i)=>{const y=540-i*24;T(a,48,y);T(b,370,y);T(c,547-f.widthOfTextAtSize(c,11),y);p.drawLine({start:{x:48,y:y-9},end:{x:547,y:y-9},thickness:.4,color:L.rgb(.8,.8,.8)})});
-  T('Gesamtsumme (netto)',48,430,13,fb);T('10.790,00 €',547-fb.widthOfTextAtSize('10.790,00 €',13),430,13,fb,red);
-  T('Auftraggeber',48,330,10,fb,g);T('Datum',320,330,10,fb,g);
-  const fm=d.getForm(),n=fm.createTextField('Name des Auftraggebers');n.addToPage(p,{x:48,y:296,width:240,height:26});
-  const dt=fm.createTextField('Datum');dt.addToPage(p,{x:320,y:296,width:140,height:26});
-  const cb=fm.createCheckBox('AGB akzeptiert');cb.addToPage(p,{x:48,y:258,width:16,height:16});T('Ich habe die AGB gelesen und akzeptiere sie.',72,262,10);
-  T('Seite 1 von 2',270,40,9,f,g);
-  const q=d.addPage([595.28,841.89]),Q=(t,x,y,s=11,ft=f,c=k)=>q.drawText(t,{x,y,size:s,font:ft,color:c});
-  Q('Leistungsbeschreibung',48,760,22,fb);
-  [['Konzept und Workshop','Ein halbtägiger Workshop klärt Ziele, Zielgruppen und Inhalte.'],['Gestaltung','Entwürfe für Startseite und sieben Unterseiten, zwei Korrekturschleifen.'],['Umsetzung','Programmierung, Tests auf gängigen Geräten und Übergabe.'],['Schulung','Zwei Termine à 90 Minuten für die Pflege der Inhalte.']].forEach(([h,t],i)=>{Q(h,48,712-i*64,13,fb);Q(t,48,693-i*64,11,f,g)});
-  Q('Seite 2 von 2',270,40,9,f,g);
-  return d.save();
-}
-(async()=>{
-  try{
-    await openPdf(await sample(),'Beispieldokument.pdf',true);
-    const p=S.pages[0];
-    p.objs.push({id:uid(),type:'high',x:46,y:396,w:504,h:20,color:D.hl,op:.4});
-    p.objs.push({id:uid(),type:'text',stamp:true,text:'ENTWURF',size:20,font:'Helvetica',bold:true,color:'#1f4fd1',op:1,x:420,y:96,w:0,h:0});
-    p.objs.push({id:uid(),type:'path',arrow:true,color:'#e4002b',sw:2.5,op:1,...normPath([[330,250],[226,302]])});
-    p.objs.push({id:uid(),type:'text',text:'Bitte bis Freitag\nunterschreiben',size:12,font:'Helvetica',bold:false,color:'#e4002b',op:1,x:336,y:232,w:0,h:0});
-    renderAll();
-    msg('Beispieldokument geladen. Öffne deine eigene PDF über „Öffnen“ oder ziehe sie hierher.',6000);
-  }catch(e){V.innerHTML='<div class="empty"><b>Fehler</b></div>';V.firstChild.append(String(e.message||e))}
-})();
+renderAll();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

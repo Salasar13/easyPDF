@@ -12,6 +12,8 @@ Deine PDFs werden ausschließlich auf deinem Gerät verarbeitet und nirgends hoc
 - PDFs und Bilder zu einem Dokument zusammenfügen
 - Formulare ausfüllen, Seitenzahlen, Wasserzeichen, Dokumenteigenschaften
 - Texterkennung (OCR, Deutsch/Englisch) für gescannte Seiten, Volltextsuche
+- Start aus verschiedenen Quellen: Datei, Kamera, Bilder, Zusammenfügen, leeres Dokument, Ziehen & Ablegen, Strg+V
+- „Öffnen mit“ für PDF-Dateien und Teilen von PDFs und Bildern an die App (installierte App)
 
 ## Installieren
 - **Android (Chrome):** App-Adresse öffnen → ⋮-Menü → „App installieren“.
