@@ -163,6 +163,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #menu button{border:0;background:none;text-align:left;white-space:nowrap;padding:0 16px;min-height:40px;cursor:pointer;color:var(--ink)}
 #menu button:hover,#menu button:focus-visible{background:var(--hover);outline:0}
 #menu button.on{background:var(--tonal);color:var(--on-tonal)}
+#menu .ver{padding:6px 16px 4px;font-size:12px;color:var(--mut)}
 #menu hr{border:0;border-top:1px solid var(--soft);margin:8px 0}
 ::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 25%,transparent);border:3px solid transparent;background-clip:padding-box;border-radius:6px}::-webkit-scrollbar-track{background:none}
 @media(max-width:1360px){
@@ -254,7 +255,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <button class="b pb" data-p="search" title="Suchen" aria-label="Suchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span class="lbl">Suchen</span></button>
  <button class="b pb" data-p="form">Formular</button>
  <span class="mw"><button class="b" id="more" aria-label="Weitere Funktionen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
-  <div id="menu" role="menu" hidden><button role="menuitem" class="mo" id="mopen">PDF öffnen</button><button role="menuitem" class="pb mo" data-p="merge">Zusammenfügen</button><button role="menuitem" class="pb mo" data-p="form">Formular ausfüllen</button><hr class="mo"><button role="menuitem" id="mblank">Leere Seite einfügen</button><hr><button role="menuitem" class="pb" data-p="pn">Seitenzahlen</button><button role="menuitem" class="pb" data-p="wm">Wasserzeichen</button><button role="menuitem" class="pb" data-p="meta">Dokumenteigenschaften</button></div></span>
+  <div id="menu" role="menu" hidden><button role="menuitem" class="mo" id="mopen">PDF öffnen</button><button role="menuitem" class="pb mo" data-p="merge">Zusammenfügen</button><button role="menuitem" class="pb mo" data-p="form">Formular ausfüllen</button><hr class="mo"><button role="menuitem" id="mblank">Leere Seite einfügen</button><hr><button role="menuitem" class="pb" data-p="pn">Seitenzahlen</button><button role="menuitem" class="pb" data-p="wm">Wasserzeichen</button><button role="menuitem" class="pb" data-p="meta">Dokumenteigenschaften</button><hr><span class="ver">easyPDF · Version 2.0.1 · 26.12.2026</span></div></span>
  <button class="b save" id="bsave" aria-label="PDF speichern"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl2">PDF speichern</span><span class="lbl3">Speichern</span></button>
 </header>
 <nav id="nav">
