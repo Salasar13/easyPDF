@@ -22,3 +22,6 @@ Deine PDFs werden ausschließlich auf deinem Gerät verarbeitet und nirgends hoc
 ## Enthaltene Bibliotheken
 pdf.js (Apache 2.0), pdf-lib (MIT), Tesseract.js und tesseract.js-core (Apache 2.0),
 Sprachdaten Deutsch/Englisch aus tessdata (Apache 2.0). Lizenztexte im Ordner `lib/`.
+
+## Weitere App in diesem Repo
+[Fensterplatz](fensterplatz/) – Flug-Tracker, eigenständig installierbar.
