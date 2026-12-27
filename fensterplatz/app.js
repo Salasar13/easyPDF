@@ -192,7 +192,7 @@ function detail(f) {
 const clock = a => { try { return a.tz ? `, dort ist es ${new Date().toLocaleTimeString('de-DE', { timeZone: a.tz, hour: '2-digit', minute: '2-digit' })}` : ''; } catch { return ''; } };
 
 // ---------- render and tick ----------
-const current = () => flights.find(f => f.id === decodeURIComponent(location.hash.slice(4)));
+const current = () => flights.find(f => f.id === decodeURIComponent(location.hash.slice(3)));
 let shown = null, shownPhase = '';
 function render(enter) {
   const f = current(), y = scrollY, had = document.activeElement?.closest?.('#app [data-act], #app [data-tab]');
@@ -293,7 +293,7 @@ const sheets = {
 };
 function addFlight(base, d) {
   const f = { id: crypto.randomUUID(), ...base, from: d?.dep.iata, data: d || null, fetched: d ? Date.now() : 0, log: d ? L.changes(null, d).map(text => ({ ts: Date.now(), text })) : [] };
-  flights.push(f); save(); sheet.close(); navigator.vibrate?.(12); location.hash = '#/f/' + f.id;
+  flights.push(f); save(); sheet.close(); navigator.vibrate?.(12); location.hash = '#f-' + f.id;
 }
 const forms = {
   async add(form, data) {
@@ -342,11 +342,11 @@ function toast(text, label, fn) {
 // ---------- actions ----------
 const acts = {
   ...sheets,
-  back() { location.hash = '#/'; },
+  back() { location.hash = '#home'; },
   refresh() { const f = current(); if (f) refresh(f, true); },
   shade(b) { const open = b.style.getPropertyValue('--shade') !== '0%'; b.style.setProperty('--shade', open ? '0%' : '88%'); navigator.vibrate?.(8); },
-  demo() { const had = flights.some(f => f.demo); flights = flights.filter(f => !f.demo); if (!had) flights.push(...demoFlights()); tab = 'next'; save(); if (sheet.open) sheet.close(); if (location.hash.startsWith('#/f/')) location.hash = '#/'; else render(true); },
-  delete() { const f = current(), i = flights.indexOf(f); if (i < 0) return; flights.splice(i, 1); save(); location.hash = '#/'; toast(`${L.prettyNumber(f.number)} entfernt`, 'Rückgängig', () => { flights.splice(i, 0, f); save(); render(true); }); },
+  demo() { const had = flights.some(f => f.demo); flights = flights.filter(f => !f.demo); if (!had) flights.push(...demoFlights()); tab = 'next'; save(); if (sheet.open) sheet.close(); if (location.hash.startsWith('#f-')) location.hash = '#home'; else render(true); },
+  delete() { const f = current(), i = flights.indexOf(f); if (i < 0) return; flights.splice(i, 1); save(); location.hash = '#home'; toast(`${L.prettyNumber(f.number)} entfernt`, 'Rückgängig', () => { flights.splice(i, 0, f); save(); render(true); }); },
   async share() {
     const f = current(), [label, p] = headline(f), text = `${L.prettyNumber(f.number)}: ${label} ${p.map(x => x.join(' ')).join(' ').trim()} (${status(f)[1]})${f.demo ? ' [Beispiel]' : ''}`;
     try { if (navigator.share) await navigator.share({ title: 'Mein Flug', text, url: fr24(f) }); else { await navigator.clipboard.writeText(`${text} ${fr24(f)}`); toast('In die Zwischenablage kopiert'); } }
@@ -361,7 +361,7 @@ document.addEventListener('click', e => {
   if (e.target === sheet) return sheet.close();
   const el = e.target.closest('[data-act],[data-open],[data-tab],[data-earth]'); if (!el) return;
   if (el.dataset.act) acts[el.dataset.act](el);
-  else if (el.dataset.open) { navigator.vibrate?.(8); location.hash = '#/f/' + encodeURIComponent(el.dataset.open); }
+  else if (el.dataset.open) { navigator.vibrate?.(8); location.hash = '#f-' + encodeURIComponent(el.dataset.open); }
   else if (el.dataset.tab) { tab = el.dataset.tab; app.querySelector('.tabs').classList.toggle('past', tab === 'past'); setTimeout(render, calm.matches ? 0 : 220); }
   else el.href = earthUrl(current()); // the aircraft has moved since the page was drawn
 });
