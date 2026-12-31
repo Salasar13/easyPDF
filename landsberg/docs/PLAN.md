@@ -20,7 +20,7 @@ Ziel: Landsberg am Lech frei begehbar, mit Fahrzeugen, betretbaren Häusern, Pas
 
 ## Mögliche nächste Schritte
 1. Auf echten Geräten spielen, Bildrate messen, Fahrgefühl nachstellen
-2. Noch ohne Fotovorlage oder nur grob: Erker und grüne Dächer am Mutterturm, Portal der Stadtpfarrkirche, Erker, Dachgauben und Rundbogenfenster der Bürgerhäuser, Stadtmuseum, Lechwehr
+2. Noch ohne Fotovorlage oder nur grob: Erker und grüne Dächer am Mutterturm, Portal der Stadtpfarrkirche, Balkone, Wandbilder und Hausfiguren der Bürgerhäuser, Stadtmuseum, Lechwehr
 3. Echte Innenräume nachbauen, zuerst Stadtpfarrkirche und Eissporthalle
 4. Mehr Vielfalt: Minigolf, Skaten, Tennis, Tiere im Wildpark, Reiten, Ballon
 5. Eigenes Repository anlegen, weil das Spiel mit easyPDF nichts zu tun hat

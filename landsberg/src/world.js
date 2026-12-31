@@ -29,7 +29,7 @@ export async function buildWorld(scene,renderer,q,step){
   // Straßen in Rasterzellen für Abfragen
   const RC=50,rc=new Map();for(const r of vec.roads)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1];for(let x=Math.floor(Math.min(a[0],b[0])/RC);x<=Math.floor(Math.max(a[0],b[0])/RC);x++)for(let z=Math.floor(Math.min(a[1],b[1])/RC);z<=Math.floor(Math.max(a[1],b[1])/RC);z++){const k=x+'_'+z;(rc.get(k)||rc.set(k,[]).get(k)).push([a,b,r])}}
   w.nearRoad=(x,z,ok=()=>true)=>{let best=null,bd=1e9;const X=Math.floor(x/RC),Z=Math.floor(z/RC);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const s of rc.get((X+i)+'_'+(Z+j))||[]){if(!ok(s[2]))continue;const[a,b]=s,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<bd){bd=d;best=s}}return best&&{d:bd,r:best[2],a:best[0],b:best[1]}};
-  w.bld.roadDist=(x,z)=>w.nearRoad(x,z,r=>r.c!=='rail')?.d??60;
+  w.bld.roadDist=(x,z,name)=>(name&&w.nearRoad(x,z,r=>r.name===name)?.d)??w.nearRoad(x,z,r=>r.c!=='rail')?.d??60;
   await step('26.877 Bäume');w.nature=new Nature(scene,nat,w.phys,renderer,q);
   await step('Stadtmöbel');w.props=new Props(scene,w.phys,w.bld,vec,q);
   w.map=drawMap(F,bd.b,w.water.mapCanvas);

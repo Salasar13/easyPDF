@@ -47,18 +47,19 @@ const FM=`
    if(nc>=1.&&v>0.&&w>1.6){
     float cw=(w-.4)/nc,ci=clamp(floor((u-.2)/cw),0.,nc-1.),x=u-.2-(ci+.5)*cw;float r=h21(vec2(ci+sd*3.,fi+sd));
     vec2 hs=st==1.?vec2(.5,.78):modern>.5?vec2(cw*.44,.95):vec2(.52+.3*step(.72,h11(ci+sd)),.68);float cy=st==1.?1.62:1.55;cy=min(cy,fh-hs.y-.12);
-    bool sg=shop&&ground>.5;if(sg){hs=vec2(cw*.5-.28,1.12);cy=1.5;}
+    bool sg=shop&&ground>.5,rb=kn&&(bt&128)>0&&ground>.5;if(sg){hs=vec2(cw*.5-.28,1.12);cy=1.5;}
+    float bo=st==1.&&fi<n?(rb?min(hs.x,.85):sg?.32:kn&&(bt&64)>0?.2:0.):0.; // Stichhöhe des Bogens
     bool ok=fi<n?fh>1.9:(vT>2.5&&nc>=1.&&abs(u-w*.5)<cw*.5&&v-h<1.9);if(fi>=n&&ok){x=u-w*.5;cy=1.;hs=vec2(.42,.6);r=h11(sd);}
     if(vT>3.5&&vT<4.5)ok=false;
     if(modern<.5&&!sg&&h21(vec2(ci,sd))<.06)ok=false;
     if(ok){vec2 p=vec2(x,fv-cy);
-     float ar=(sg&&st==1.)?smoothstep(hs.y+.25,hs.y-.15,p.y+.55*x*x/(hs.x*hs.x)*.5):1.;
-     if(kn?(bt&1)>0:st==1.&&h11(sd+9.)>.45){if(kn){float su=bx(p,vec2(0,.02),hs+vec2(.17,.17),aa);c=mix(c,tc,su);}else{float su=bx(p,vec2(0),hs+vec2(.16,.18),aa);c=mix(c,mix(vec3(.82,.79,.72),c*1.25,.35),su);}}
+     float ar=1.,ab=0.,ra=1.;if(bo>0.){float c0=hs.y-bo,e=1.-sqrt(max(1.-x*x/(hs.x*hs.x),0.));ar=smoothstep(aa.y*2.,-aa.y*2.,p.y-hs.y+bo*e);ab=ar-ar*smoothstep(aa.y*2.,-aa.y*2.,p.y-hs.y+.08+bo*e);float X=hs.x+.17;ra=smoothstep(aa.y*2.,-aa.y*2.,p.y-hs.y-.17+(bo+.05)*(1.-sqrt(max(1.-x*x/(X*X),0.))));}
+     if(kn?(bt&1)>0:st==1.&&h11(sd+9.)>.45){if(kn){float su=bx(p,vec2(0,.02),hs+vec2(.17,.17),aa)*ra;c=mix(c,tc,su);}else{float su=bx(p,vec2(0),hs+vec2(.16,.18),aa)*ra;c=mix(c,mix(vec3(.82,.79,.72),c*1.25,.35),su);}}
      if(kn&&!sg&&fi<n){float top=min(hs.y+.33,fh-cy-.1);if((bt&4)>0){float gi=mod(ci+fi,2.);c*=1.-.35*bx(p,vec2(0,top-.13),vec2(hs.x+.24,.05),vec2(.03));c=mix(c,tc,bx(p,vec2(0,top-.04),vec2(hs.x+.27,.05),aa));float tr=p.y-top;float s=gi>.5?step(0.,tr)*step(tr,.24*(1.-abs(x)/(hs.x+.27))):0.;c=mix(c,tc*.9,s);}
       if((bt&8)>0){vec2 o=vec2(0,-hs.y-.42);float a=bx(p,o,vec2(hs.x+.05,.22),aa),b=bx(p,o,vec2(hs.x-.02,.15),aa);c=mix(c,tc,a);c=mix(c,mix(base,tc,.35)*.92,b);vec2 r=(p-o)/vec2(.3,.11);c=mix(c,tc,smoothstep(1.15,.95,abs(r.x)+abs(r.y))*detail);}}
      float op=bx(p,vec2(0),hs,aa)*ar;
      vec2 vd=vec2(dot(normalize(vWP-uCam),Tn),normalize(vWP-uCam).y)/max(abs(dot(normalize(vWP-uCam),wN)),.25);vec2 ip=p+vd*.14*detail;     // Laibung mit Parallaxe
-     float in_=bx(ip,vec2(0),hs-.02,aa);float fr=in_-bx(ip,vec2(0),hs-vec2(.075),aa);float mu=modern>.5||sg?bx(vec2(mod(ip.x+.9,1.8)-.9,ip.y),vec2(0),vec2(.035,hs.y),aa):max(bx(ip,vec2(0),vec2(.04,hs.y),aa),bx(ip,vec2(0,hs.y*.35),vec2(hs.x,.025),aa));
+     float in_=bx(ip,vec2(0),hs-.02,aa);float fr=max(in_-bx(ip,vec2(0),hs-vec2(.075),aa),ab);float mu=modern>.5||sg?bx(vec2(mod(ip.x+.9,1.8)-.9,ip.y),vec2(0),vec2(.035,hs.y),aa):max(bx(ip,vec2(0),vec2(.04,hs.y),aa),bx(ip,vec2(0,hs.y*.35),vec2(hs.x,.025),aa));
      vec3 fc=modern>.5||sg?vec3(.12,.13,.14):vec3(.8);float glass=op*in_*(1.-clamp(fr+mu,0.,1.));
      vec3 rev=base*.42;c=mix(c,rev,op*(1.-in_));c=mix(c,fc,op*clamp(fr+mu*in_,0.,1.));
      vec2 cp=p+vd*.45*detail;float cur=step(.42,r)*(1.-modern)*(sg?0.:1.)*smoothstep(hs.x*.35,hs.x*.6,abs(cp.x));gc=mix(vec3(.018,.024,.03),vec3(.5,.48,.44),cur*.55);
@@ -97,16 +98,19 @@ export class Buildings{
     const t=new THREE.DataTexture(tx,W,Ht);t.needsUpdate=true;
     const m=this.mat=mat({side:THREE.FrontSide},{key:'bld',vPars:VP,fPars:FP,fMain:FM,vMain:`{int b_=int(aB+.5);ivec2 c_=ivec2(b_%${W},(b_/${W})*4);vC=texelFetch(tB,c_,0);vR=texelFetch(tB,c_+ivec2(0,1),0);vD=texelFetch(tB,c_+ivec2(0,2),0);vE=texelFetch(tB,c_+ivec2(0,3),0);vT=aT;vQ=aQ/100.;}`,
       uniforms:{tB:{value:t},uPa:{value:pa},uPb:{value:pb},uPn:{value:pass.length},uShut:{value:SHUT.map(c=>new THREE.Color(c))}}});
-    this.group=new THREE.Group();scene.add(this.group);this.roofs=new Map();
+    this.group=new THREE.Group();scene.add(this.group);this.roofs=new Map();this.wand=new Map();
     for(const[k,[o,nv,ni]]of Object.entries(data.chunks)){const[i,j]=k.split('_').map(Number),dv=bin.buffer.slice(bin.byteOffset+o,bin.byteOffset+o+nv*20),ix=new Uint16Array(bin.buffer.slice(bin.byteOffset+o+nv*20,bin.byteOffset+o+nv*20+ni*2));
       const i16=new THREE.InterleavedBuffer(new Int16Array(dv),10),i8=new THREE.InterleavedBuffer(new Int8Array(dv),20),u8=new THREE.InterleavedBuffer(new Uint8Array(dv),20),u16=new THREE.InterleavedBuffer(new Uint16Array(dv),10);
       const P=new Float32Array(nv*3),A=i16.array;for(let v=0;v<nv;v++){P[v*3]=A[v*10]/100;P[v*3+1]=A[v*10+1]/100;{const b=this.b[A[v*10+9]&65535];if(b.fix.cap)P[v*3+1]=Math.min(P[v*3+1],b.t)}P[v*3+2]=A[v*10+2]/100}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(i8,3,6,true));g.setAttribute('aT',new THREE.InterleavedBufferAttribute(u8,1,9));g.setAttribute('aQ',new THREE.InterleavedBufferAttribute(i16,4,5));g.setAttribute('aB',new THREE.InterleavedBufferAttribute(u16,1,9));g.setIndex(new THREE.BufferAttribute(ix,1));
       const q=new THREE.Mesh(g,m);q.position.set(i*250-HALF+125,0,j*250-HALF+125);q.castShadow=q.receiveShadow=true;q.updateMatrix();q.matrixAutoUpdate=false;this.group.add(q);
-      const T=new Uint8Array(dv),B=u16.array,cx=q.position.x,cz=q.position.z;for(let f=0;f<ni;f+=3){const a=ix[f];if(this.b[B[a*10+9]].weg){ix[f]=ix[f+1]=ix[f+2]=0;continue}const ty=T[a*20+9];if(ty!==1&&ty!==2)continue;const b=B[a*10+9];if(this.b[b].fix.ohneDach){ix[f]=ix[f+1]=ix[f+2]=0;continue}let l=this.roofs.get(b);if(!l)this.roofs.set(b,l=[]);const v=e=>{const d=ix[f+e]*3;return[P[d]+cx,P[d+1],P[d+2]+cz]};l.push(v(0),v(1),v(2))}}
+      const T=new Uint8Array(dv),B=u16.array,cx=q.position.x,cz=q.position.z;for(let f=0;f<ni;f+=3){const a=ix[f];if(this.b[B[a*10+9]].weg){ix[f]=ix[f+1]=ix[f+2]=0;continue}const ty=T[a*20+9];if(ty!==1&&ty!==2){const i=B[a*10+9],s=SCHMUCK[this.b[i].a];if(s&&(s.erker||s.gauben))this.wandRahmen(i,[0,1,2].map(e=>{const v=ix[f+e];return[P[v*3]+cx,P[v*3+1],P[v*3+2]+cz,A[v*10+5]/100,A[v*10+6]/100,A[v*10+7]/100,A[v*10+8]/100]}));continue}const b=B[a*10+9];if(this.b[b].fix.ohneDach){ix[f]=ix[f+1]=ix[f+2]=0;continue}let l=this.roofs.get(b);if(!l)this.roofs.set(b,l=[]);const v=e=>{const d=ix[f+e]*3;return[P[d]+cx,P[d+1],P[d+2]+cz]};l.push(v(0),v(1),v(2))}}
     for(const b of this.b)if(b.fix.ohneDach)this.roofs.set(b.i,b.p.flatMap((q,k)=>{const e=b.p[(k+1)%b.p.length];return[[b.c[0],b.t,b.c[1]],[q[0],b.t-3.9,q[1]],[e[0],b.t-3.9,e[1]]]}));
     this.extras(vec);this.grid(poly);
   }
+  // Wandrahmen (Ursprung u=v=0, Richtung, Außennormale, Breite, Höhe) aus einem Wanddreieck mit Fassadenkoordinaten
+  wandRahmen(i,[a,b,c]){const x1=b[3]-a[3],y1=b[4]-a[4],x2=c[3]-a[3],y2=c[4]-a[4],D=x1*y2-x2*y1;if(Math.abs(D)<.01)return;const g=k=>((b[k]-a[k])*y2-(c[k]-a[k])*y1)/D,d=[g(0),g(2)],o=[a[0]-d[0]*a[3],a[1]-a[4],a[2]-d[1]*a[3]];let n=[d[1],-d[0]];const q=this.b[i].p,X=o[0]+d[0]*a[5]/2,Z=o[2]+d[1]*a[5]/2;if(inside(q,X+n[0]*.3,Z+n[1]*.3))n=[-n[0],-n[1]];
+    const m=this.wand.get(i)||this.wand.set(i,new Map()).get(i);m.set(o.map(v=>v.toFixed(0))+'|'+a[5].toFixed(1),{o,d,n,w:a[5],h:a[6]})}
   roofAt(b,x,z){const l=this.roofs.get(b.i);if(!l)return b.t;let g=-1e9;for(let i=0;i<l.length;i+=3){const a=l[i],e=l[i+1],c=l[i+2],d=(e[2]-c[2])*(a[0]-c[0])+(c[0]-e[0])*(a[2]-c[2]);if(Math.abs(d)<1e-6)continue;const u=((e[2]-c[2])*(x-c[0])+(c[0]-e[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d;if(u<-.01||v<-.01||u+v>1.01)continue;g=Math.max(g,u*a[1]+v*e[1]+(1-u-v)*c[1])}return g>-1e8?g:b.t}
   grid(){this.cell=new Map();for(const b of this.b){const k=Math.floor(b.c[0]/40)+'_'+Math.floor(b.c[1]/40);(this.cell.get(k)||this.cell.set(k,[]).get(k)).push(b)}}
   near(x,z,r){const o=[];for(let i=Math.floor((x-r)/40);i<=Math.floor((x+r)/40);i++)for(let j=Math.floor((z-r)/40);j<=Math.floor((z+r)/40);j++)for(const b of this.cell.get(i+'_'+j)||[])o.push(b);return o}
