@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Landsberg am Lech – die Stadt als Spiel</title>
+<meta name="claude:search" content="Begehbares 3D-Spiel der Stadt Landsberg am Lech im Browser, gebaut aus amtlichen Geodaten (LDBV) und OpenStreetMap. Zu Fuß, mit Auto, Rad, Boot, Kart und Flugzeug unterwegs, Häuser betreten, Inselbad mit Sprungturm, Eislaufen, Fußball und Kartrennen. Mit Passanten, Verkehr, Tageszeiten und Wetter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<canvas id="c" tabindex="0" aria-label="Spielansicht"></canvas>
+<div id="bub"></div><div id="fade"></div>
+<div id="hud" hidden>
+  <div id="tr"><b id="geld"></b><span id="uhr"></span><span id="wet"></span></div>
+  <div id="map"><canvas id="mini" width="220" height="220"></canvas><div id="ort"></div></div>
+  <div id="info"></div><div id="speed"><b></b><small>km/h</small></div>
+  <div id="prompt" role="status"></div><div id="toast" role="status"></div><div id="big" role="status"></div>
+  <div id="tip"></div>
+</div>
+<div id="touch" hidden><div id="stick"><i></i></div><div id="btns"><button data-k="use">E</button><button data-k="jump">Sprung</button><button data-k="sprint">Tempo</button><button data-k="kick">Schuss</button><button data-k="menu">Menü</button></div></div>
+<dialog id="ch"></dialog>
+<main id="start"><div class="schild"><h1>Landsberg am Lech</h1><p>Landkreis Landsberg am Lech</p></div>
+  <div id="load"><div id="bar"><i></i></div><p id="lt">Lade …</p></div>
+  <div id="go" hidden><button id="play" class="pri">Losgehen</button><div class="row"><label>Grafik <select id="q"><option value="niedrig">Niedrig</option><option value="mittel">Mittel</option><option value="hoch">Hoch</option></select></label></div>
+  <p class="keys"><kbd>W A S D</kbd> bewegen <kbd>Maus</kbd> umsehen <kbd>E</kbd> benutzen, einsteigen, reden <kbd>Leertaste</kbd> springen <kbd>Umschalt</kbd> rennen <kbd>M</kbd> Karte <kbd>Esc</kbd> Menü</p></div>
+  <footer>Gelände, Gebäude, Luftbild: Bayerische Vermessungsverwaltung (www.geodaten.bayern.de), CC BY 4.0, bearbeitet · Karte: © OpenStreetMap-Mitwirkende, ODbL · Figuren: Microsoft Rocketbox (MIT). Freies Spielprojekt, kein Angebot der Stadt.</footer></main>
+<dialog id="menu"></dialog>
+<noscript>Das Spiel braucht JavaScript und WebGL 2.</noscript>
+<script type="module" src="src/main.js"></script>
+</body></html>

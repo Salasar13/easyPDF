@@ -1,0 +1,8 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./three-0.188.0/build/three.module.js"}}</script><script type="module">
+import {Tree,TreePreset} from './dgreenheck-ez-tree-1.1.0/build/ez-tree.es.js';window.E={Tree,TreePreset};
+const wait=t=>new Promise(r=>{const f=()=>t&&t.image&&(t.image.width||t.image.data)?r():setTimeout(f,50);f()});
+const png=async(t,w)=>{if(!t)return null;await wait(t);const c=document.createElement('canvas');c.width=c.height=w;c.getContext('2d').drawImage(t.image,0,0,w,w);return c.toDataURL('image/webp',.86)};
+window.bake=async(p,mod,seed)=>{const t=new Tree();t.loadPreset(p);t.options.seed=seed;mod&&new Function('o',mod)(t.options);t.generate();const o={};
+ for(const [k,m] of [['bark',t.branchesMesh],['leaf',t.leavesMesh]]){const g=m.geometry;o[k]={p:[...g.attributes.position.array],n:[...g.attributes.normal.array],u:[...g.attributes.uv.array],i:[...g.index.array],map:await png(m.material.map,512)}}
+ return o};window.ok=1;
+</script>
