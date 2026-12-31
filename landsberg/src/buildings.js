@@ -2,6 +2,8 @@
 import {THREE,HALF,U,mat,V3,hash,rng,clamp,part,join,box,cyl,ball,tube,mesh,PROP,PROP2,propMat,textTex,NIGHT} from './core.js';
 import {inside} from './physics.js';
 import {WIDTH} from './vectormap.js';
+// Wandfarben, die auf Fotos zu sehen sind (Commons); alle anderen Häuser haben eine gewürfelte Altstadtfarbe
+const ECHT={'Hauptplatz 151':[176,183,189],'Hauptplatz 153':[222,186,174]};
 const SHUT=['#4d6b4a','#6b4a35','#3f5a63','#7a3b34','#8a8a80','#54705e'];
 const VP=`attribute float aT;attribute vec4 aQ;attribute float aB;uniform sampler2D tB;flat varying vec4 vC;flat varying vec4 vR;flat varying float vT;varying vec4 vQ;`;
 const FP=`flat varying vec4 vC;flat varying vec4 vR;flat varying float vT;varying vec4 vQ;uniform vec4 uPa[40];uniform vec4 uPb[40];uniform int uPn;uniform vec3 uShut[6];
@@ -76,7 +78,7 @@ export class Buildings{
     this.b.forEach((b,i)=>{b.i=i;let cx=0,cz=0;for(const q of b.p){cx+=q[0];cz+=q[1]}b.c=[cx/b.p.length,cz/b.p.length];let ar=0;b.p.forEach((q,k)=>{const r=b.p[(k+1)%b.p.length];ar+=q[0]*r[1]-r[0]*q[1]});b.ar=ar/2;
       const near=pass.filter(p=>{for(let t=0;t<=8;t++)if(inside(b.p,p.a[0]+p.u[0]*p.l*t/8,p.a[1]+p.u[1]*p.l*t/8))return true;return false});
       const ho=b.weg?{}:phys.addPoly(b.p,b.g-3,b.t,{b_:b,roof:(x,z)=>this.roofAt(b,x,z),pass:near.length?near:null});b.o=ho;
-      if(/Rathaus der Stadt/.test(b.n||''))b.w=[232,214,178];
+      if(ECHT[b.a])b.w=ECHT[b.a];if(/Rathaus der Stadt/.test(b.n||''))b.w=[217,211,196];
       const shop=b.s<2&&/^(shop|amenity=(restaurant|cafe|bar|bank|pharmacy|fast_food|pub|ice_cream|doctors))|tourism=hotel/.test(b.k||'')?2:0,fl=(near.length?8:0)+shop+(b.s===2?1:0);
       const k=(Math.floor(i/W)*2*W+i%W)*4;tx.set([b.w[0],b.w[1],b.w[2],i*37%251],k);{const g=(b.r[0]+b.r[1]+b.r[2])/3,s=b.r[0]>b.r[2]+14?1.45:1.05;tx.set([0,1,2].map(q=>clamp((g+(b.r[q]-g)*s)*.84,0,255)).concat(b.s*16+fl),k+W*4)}});
     const t=new THREE.DataTexture(tx,W,Ht);t.needsUpdate=true;

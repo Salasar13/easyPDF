@@ -15,15 +15,18 @@ Ziel: Landsberg am Lech frei begehbar, mit Fahrzeugen, betretbaren Häusern, Pas
 | 9 | Inselbad, Fußball, Kart, Basketball, Boot, Flug | `activities` | fertig |
 | 10 | Klang, Anzeige, Karte, Menü, Handysteuerung | `audio, ui, main` | fertig |
 | 11 | Selbsttest | `tools/check.js` | fertig |
+| 12 | Licht, Innenansicht, belebte Plätze, Regenschirme, Tauben | `post, cockpit, life` | fertig |
+| 13 | Fünf Aufträge mit Wegführung | `missions` | fertig |
 
 ## Mögliche nächste Schritte
 1. Auf echten Geräten spielen, Bildrate messen, Fahrgefühl nachstellen
-2. Wahrzeichen nach eigenen Fotos verfeinern: Rathaus, Schmalzturm, Bayertor, Mutterturm, Stadtpfarrkirche
+2. Wahrzeichen nach eigenen Fotos verfeinern: Schmalzturm, Bayertor, Mutterturm, Stadtpfarrkirche
 3. Echte Innenräume nachbauen, zuerst Stadtpfarrkirche und Eissporthalle
 4. Mehr Vielfalt: Minigolf, Skaten, Tennis, Tiere im Wildpark, Reiten, Ballon
 5. Eigenes Repository anlegen, weil das Spiel mit easyPDF nichts zu tun hat
 
 ## Bekannte Grenzen
+- Kontaktschatten, Tempo-Unschärfe und Farbstimmung gibt es nur in den Stufen „mittel“ und „hoch“.
 - Bildrate auf echten Grafikkarten nicht gemessen; entwickelt wurde ohne Grafikkarte.
 - 6.809 von 11.996 Gebäuden sind betretbar. Der Rest sind überwiegend Garagen und Anbauten oder Häuser ohne freie Außenwand.
 - Innenräume haben einen Raum, keine Stockwerke.

@@ -15,7 +15,9 @@ Begehbare 3D-Stadt im Browser, 4 × 4 km, gebaut aus amtlichen Geodaten und Open
 | F oder Klick | schießen, werfen |
 | 1–6 | tanzen, winken, jubeln, klatschen, dehnen, fotografieren |
 | M, Esc | Karte, Schnellreise, Wetter, Uhrzeit, Figur, Einstellungen |
-| C / H / N | Kamera / Hupe und Sirene / Ton aus |
+| C / H / N | Kamera, im Fahrzeug auch Innenansicht / Hupe und Sirene / Ton aus |
+
+Fünf Aufträge starten bei winkenden Personen (grünes ! auf der Karte) oder im Menü unter „Aufträge“.
 
 Auf dem Handy gibt es Steuerknüppel und Tasten auf dem Bildschirm.
 
