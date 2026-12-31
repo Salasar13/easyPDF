@@ -7,7 +7,7 @@
 | 3 | Daten der Bayerischen Vermessungsverwaltung und OpenStreetMap | offen lizenziert, amtlich genau | Kacheln des Digitalen Zwillings: Eigentum von RealityMaps, keine Freigabe gefunden. Genutzt werden stattdessen die amtlichen Quellen |
 | 4 | Ausschnitt 4 × 4 km um die Altstadt | Altstadt, Lech, Sportzentrum, Bahnhof, Klinikum, rund 25 MB | ganzes Stadtgebiet: zu großer Download |
 | 5 | Gebäude aus LoD2, Fassaden im Shader | echte Dachformen, wenig Speicher | Fototexturen aus der Luft: verwaschen auf Augenhöhe |
-| 6 | Wahrzeichen aus LoD2 plus Handarbeit | **Rathaus** nach Fotos von Wikimedia Commons selbst gezeichnet (angesehen u. a.: „Altes Rathaus bjs070510-01/-02“, Bjs, CC0), ebenso die Farben von Hauptplatz 151 und 153. Es liegt kein Foto im Spiel. Schmalzturm und Marienbrunnen sind weiter ohne Foto stilisiert: Wikimedia weist Abrufe ohne Kontaktangabe ab, das wird respektiert | Fotos als Textur: zu klein, mit Passanten und schräger Perspektive |
+| 6 | Wahrzeichen aus LoD2 plus Handarbeit (`src/wahrzeichen.js`, Rathaus in `src/props.js`) | Nach Fotos von Wikimedia Commons **selbst gezeichnet**: Rathaus, Schmalzturm, Bayertor mit Vorwerk, Marienbrunnen, Mutterturm, Sandauer Tor, Westfassade Heilig Kreuz, Turmhauben der Kirchen. Es liegt kein Foto im Spiel. Höhen aus LoD2 und DOM20. Angesehen: Commons-Kategorien der jeweiligen Bauwerke, „… (Landsberg am Lech)“ | Fotos als Textur: zu klein, mit Passanten und schräger Perspektive |
 | 7 | Figuren aus Microsoft Rocketbox | MIT-Lizenz, echte Bewegungsaufnahmen | selbst modellierte Figuren: deutlich unnatürlicher |
 | 8 | Fahren, Schwimmen, Klettern, Eislaufen als berechnete Posen | passt sich Lenker, Pedalen und Tempo an | dafür fehlten freie Aufnahmen im Paket |
 | 9 | Eigene Kollision und Arcade-Fahrphysik | klein, schnell, gut einstellbar | Physikbibliothek: unnötig groß |
@@ -16,6 +16,8 @@
 | 12 | Drei Qualitätsstufen, Auflösung passt sich an | läuft auch auf schwächeren Geräten | eine feste Stufe |
 | 13 | Umstürze ohne Blut, niemand stirbt | familienfreundlich | Waffen wie in GTA |
 | 14 | Aus dem „Claude Game Kit“ übernommen: Innenansicht mit Händen am Lenker, Scheibenwischer, Gischt, Federung, Tempo-Unschärfe, Aufträge, benannte Viertel, belebter Platz, Kontaktschatten, erst messen und dann ändern | macht Fahren und Straßenleben glaubwürdiger | Webcam-Steuerung, Abriss, Seeschlacht, Neonstrecke, Punkte für Beinahe-Unfälle: passt nicht zu einer echten Stadt |
+| 15 | Wandfarben je Hausnummer (`src/farben.js`) | 213 Häuser nach Einzelfotos bei Wikimedia Commons, Weißabgleich an den Fensterrahmen, Ausreißer von Hand. **Näherung**: Licht und Aufnahmejahr der Fotos schwanken; Häuser ohne Foto oder ohne passende Hausnummer behalten eine angenommene Farbe | Fotos als Texturen: Lizenzen (meist CC BY-SA), Perspektive, Passanten |
+| 16 | Tordurchgänge Schmalzturm und äußeres Bayertor von Hand | auf Fotos sichtbar, in den Kartendaten ohne `tunnel`-Merkmal | nur Kartendaten: Tore wären zugemauert |
 
 ## Annahmen und Erfundenes
 - **Inselbad:** Lage und Umriss der Becken stammen aus OSM. Ob es dort einen Sprungturm oder eine solche Rutsche gibt, ist nicht belegt. Tiefe, Turm (1, 3, 5 m) und Rutsche sind Annahmen.
