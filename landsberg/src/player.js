@@ -2,6 +2,8 @@
 import {THREE,V3,U,clamp,lerp,smooth,angDiff,part,join,tube,mesh,PROP2,pick} from './core.js';
 import {Char,loadType,PLAYER,POSE,kick,resetBody} from './chars.js';
 const canopy=()=>{const g=new THREE.SphereGeometry(3.4,18,6,0,6.283,0,1.05).scale(1.25,.55,.7).translate(0,4.6,0),P=[part(g,'#e2462a',.8)];for(const x of[-1,1])for(const[a,b]of[[3.3,0],[2.2,1.4],[2.2,-1.4],[0,1.9],[0,-1.9]])P.push(tube([x*.25,1.9,0],[x*a,5.5,b],.012,'#ddd',.8,0,0,4));return mesh(join(P),PROP2)};
+// Gischt hinter den Rädern auf nasser Straße
+export function spray(G,v,dt,k){const w=U.uWet.value;if(w<.35||v.speed<5||v.o.boat||v.o.plane||v.air||Math.random()>dt*k*30)return;const f=v.dirv(),s=clamp(v.speed/22,.2,1)*w;for(const q of v.o.two?[0]:[-1,1])G.fx.emit(v.p.x-f[0]*v.half+f[1]*q*v.o.W*.4,v.p.y+.12,v.p.z-f[1]*v.half-f[0]*q*v.o.W*.4,Math.ceil(7*s),{v:1,up:.8+1.6*s,c:[.33,.35,.37],life:.34,spread:.35})}
 export class Player{
   constructor(G){this.G=G;this.p=V3(0,0,0);this.vel=V3(0,0,0);this.yaw=0;this.v=0;this.vy=0;this.mode='fuss';this.step=0}
   async setType(t){const T=await loadType(t),o=this.c;this.type=t;this.c=new Char(T);if(o){o.dispose()}this.G.scene.add(this.c.obj);if(this.veh){const v=this.veh;v.seatPose(this.c)}else this.sync(0)}
@@ -41,13 +43,14 @@ export class Player{
   foot(dt){if(this.v<.4)return;this.step+=this.v*dt;const L=this.v>5?1.55:this.v>2.2?1.15:.72;if(this.step>L){this.step=0;this.G.audio.step(this.G.room?4:this.G.w.classAt(this.p.x,this.p.z),this.v)}}
   play(n,t=4){if(this.mode!=='fuss'||this.v>.3)return;this.emote=n;this.emoteT=t;this.c.play(n,.25)}
   shoot(){if(this.mode==='fuss'&&!this.veh){const y=this.G.cam.yaw+Math.PI,d=V3(Math.sin(y),0,Math.cos(y));if(this.G.act.throwBall(this.p,this.yaw)){this.c.play('cheer',.1,{once:true});this.emote='x';this.emoteT=.9;return}kick(this.c);if(this.G.act.shoot(this.p,d,2.4+clamp(-this.G.cam.pitch+.25,0,.7)*9,17)){this.G.act.pcd=.6;this.G.act.last='ich'}}}
-  sync(dt){const o=this.c.obj;if(this.mode==='sitz'){o.position.set(this.p.x,this.p.y-.46,this.p.z)}else o.position.copy(this.p);o.rotation.y=this.yaw;o.visible=this.G.cam.mode!==2||this.mode!=='fuss';if(dt)this.c.update(dt)}
+  sync(dt){const o=this.c.obj;if(this.mode==='sitz'){o.position.set(this.p.x,this.p.y-.46,this.p.z)}else o.position.copy(this.p);o.rotation.y=this.yaw;o.visible=this.G.cam.mode<2||this.mode!=='fuss';if(dt)this.c.update(dt)}
   drive(dt,inp){const v=this.veh,G=this.G;const i=v.lock?{gas:0,hand:1}:v.o.plane?{gas:inp.sprint?1:inp.walk?-1:0,lenk:-inp.x,hoch:-inp.y}:{gas:inp.y,lenk:-inp.x,hand:inp.hold,wheelie:inp.sprint&&v.t==='motorrad'};
     if(v.t==='rad'&&inp.sprint&&inp.y>0&&v.vf<13)v.vf+=1.6*dt;v.update(dt,i,G.w);this.p.copy(v.p);this.yaw=v.yaw;this.v=v.speed;this.vel.set(Math.sin(v.yaw)*v.vf,0,Math.cos(v.yaw)*v.vf);
     if(v.hit>2){G.audio.crash(clamp(v.hit/16,.15,1));G.cam.shake=clamp(v.hit/22,.05,.8);const h=v.hitO?.veh;if(h&&v.hit>3){G.traffic.unblock(h);h.loose=1;const f=v.dirv(),g=h.dirv(),s=v.hit*.55*Math.sign(v.vf||1);h.vf=s*(f[0]*g[0]+f[1]*g[1]);h.vs=s*(f[0]*g[1]-f[1]*g[0])}if(v.o.two&&v.hit>8||v.o.plane&&v.hit>12){v.lock=0;const f=v.dirv();this.exit();this.knock(f[0],f[1],v.hit*.5)}v.hit=0}
     if(v.land>5){G.audio.thud(.8);G.cam.shake=.25;if(v.land>3)G.done('sprungauto')}v.land=0;
     if(v.sunk&&!v.o.boat){v.wt=(v.wt||0)+dt;if(v.wt>1.6){v.wt=0;G.ui.toast('Das Fahrzeug säuft ab.');this.exit()}}else v.wt=0;
+    spray(G,v,dt,1);
     if(v.o.plane&&!v.ground&&v.p.y-G.phys.height(v.p.x,v.p.z)>60)G.done('flug');if(v.vf>50&&!v.o.plane)G.done('schnell');
     if(v.skid>.25){G.audio.skid(v.skid);if(Math.random()<dt*40){const f=v.dirv(),n=G.w.classAt(v.p.x,v.p.z);G.fx.emit(v.p.x-f[0]*1.3,v.p.y+.1,v.p.z-f[1]*1.3,3,{v:1.2,up:1.5,c:n===0||n===7?[.35,.3,.2]:[.7,.7,.7],life:.7})}}if(v.o.boat&&Math.abs(v.vf)>3&&Math.random()<dt*30){const f=v.dirv();G.fx.emit(v.p.x-f[0]*2.4,v.p.y+.1,v.p.z-f[1]*2.4,5,{v:1.5,up:2})}
-    if(!v.o.box)this.c.update(dt)}
+    if(!v.o.box||G.cam.mode===3)this.c.update(dt)}
 }

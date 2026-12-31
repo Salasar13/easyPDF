@@ -32,12 +32,13 @@ export class Sky{
     u.zen.value.copy(C(.004,.007,.018)).lerp(zen,day).multiplyScalar(dark);u.hor.value.copy(C(.016,.022,.04)).lerp(hor,day).multiplyScalar(dark);u.sun.value.copy(C(1,.95,.86).lerp(C(1,.45,.16),gold)).multiplyScalar(day);u.lit.value.copy(C(.02,.024,.036)).lerp(C(.98,.98,1).lerp(C(1,.70,.48),gold*.8),day).multiplyScalar(dark);
     u.sd.value.copy(S);u.cov.value=w.c;u.nt.value=U.uNight.value;
     if(this.key==='gewitter'&&w.r>.6&&Math.random()<dt*.13){this.flash=1;this.onThunder?.(1+Math.random()*4)}this.flash=Math.max(0,this.flash-dt*3.2);const fl=this.flash>.55||this.flash>.12&&this.flash<.3?this.flash:0;u.fl.value=fl;
+    const ct=U.uTime.value*.05;this.shade=1-.62*smooth(.15,.75,Math.sin(ct)+Math.sin(ct*2.3+1)*.6)*smooth(.25,.45,w.c)*(1-smooth(.7,.9,w.c)); // Wolkenschatten zieht durch
     const night=S.y<-.03,L=night?V3(-.45,.55,-.6).normalize():S.clone();if(L.y<.07&&!night)L.y=.07;L.normalize();
-    this.sun.color.copy(night?C(.55,.68,1):C(1,.955,.87).lerp(C(1,.56,.26),gold));this.sun.intensity=(night?.16*smooth(-.03,-.1,S.y):4.6*smooth(-.03,.16,S.y))*(1-Math.min(w.c,1)*.86)+fl*4;
+    this.sun.color.copy(night?C(.55,.68,1):C(1,.955,.87).lerp(C(1,.56,.26),gold));this.sun.intensity=(night?.16*smooth(-.03,-.1,S.y):5.6*smooth(-.03,.16,S.y))*(1-Math.min(w.c,1)*.86)*(night?1:this.shade)+fl*4;
     const g=this.q.shadowR/ (this.q.shadow||1024)*2,tx=Math.round(p.x/g/8)*g*8,tz=Math.round(p.z/g/8)*g*8;this.sun.target.position.set(tx,p.y,tz);this.sun.position.set(tx,p.y,tz).addScaledVector(L,420);
     this.hemi.intensity=lerp(.3,.32,day);this.hemi.color.copy(u.zen.value).lerp(C(1,1,1),.4*day);
     const f=this.scene.fog;f.color.copy(u.hor.value).multiplyScalar(.93);f.density=w.f*(1+U.uNight.value*.4);
-    this.scene.environmentIntensity=lerp(1.4,.82,day);
+    this.scene.environmentIntensity=lerp(1.4,.66,day);
     if((this.envT-=dt)<0||this.force){this.envT=this.q.env;this.force=false;const o=this.env;this.env=this.pm.fromScene(this.envS,0,.1,10);this.scene.environment=this.env.texture;o&&o.dispose()}
     const M=this.pr.material.uniforms;M.rain.value=w.r>.05?w.r:0;M.snow.value=w.s>.05?w.s:0;M.lum.value=lerp(.12,.9,day);this.pr.visible=!indoor&&(w.r>.05||w.s>.05);
   }

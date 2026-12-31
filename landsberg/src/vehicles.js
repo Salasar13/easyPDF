@@ -1,6 +1,7 @@
 // Fahrzeuge: prozedurale Modelle (Loft-Karosserien) und Arcade-Fahrphysik
 import {THREE,V3,U,propMat,part,join,box,cyl,ball,tube,mesh,PROP,clamp,lerp,smooth,angDiff,NIGHT,textTex,hash} from './core.js';
 import {POSE} from './chars.js';
+import {wheelGeo} from './cockpit.js';
 const PAINT=-1,DARK='#15181a',GLASS='#0d1418',CHROME='#c9ced2',mats=new Map();
 export const COLORS=['#b3151b','#1f3f7a','#e8e8e6','#15171a','#8d9499','#2d5a45','#d8a21c','#5b6d7c','#7a2230','#c9c3b4','#3a7ca5','#e86a1c'];
 export const LIGHT={value:0};
@@ -66,10 +67,10 @@ export class Vehicle{
   constructor(t,x,z,yaw,phys,col){this.t=t;const o=this.o=SPEC[t],g=build(t);this.phys=phys;this.obj=new THREE.Group();this.tilt=new THREE.Group();this.obj.add(this.tilt);this.col=o.col||col||COLORS[hash(x*10|0,z*10|0)*COLORS.length|0];
     this.body=mesh(g.b,paintMat(this.col));this.tilt.add(this.body);this.wh=g.wp.map(p=>{const s=new THREE.Group(),m=mesh(g.w);s.position.set(...p);s.add(m);this.tilt.add(s);return s});
     if(g.extra){this.ex=mesh(g.extra);if(t==='flugzeug')this.ex.position.set(0,.88,2.85);else this.ex.position.set(0,.29,.02);this.tilt.add(this.ex)}
-    if(!o.two&&!o.boat&&!o.plane||o.boat){this.sw=mesh(new THREE.TorusGeometry(.17,.018,6,18),new THREE.MeshStandardMaterial({color:0x111111,roughness:.6}));}
+    if(o.kart||t==='boot'){const s=this.sw=mesh(wheelGeo(),PROP);s.position.set(o.seat[0],o.seat[1]+(o.kart?.72:.72),o.seat[2]+(o.kart?.42:.45));s.rotation.x=-.45;this.tilt.add(s)}
     this.p=V3(x,phys.ground(x,z,1e3),z);this.yaw=yaw;this.vf=0;this.vs=0;this.vy=0;this.st=0;this.spin=0;this.pitch=0;this.roll=0;this.lean=0;this.phase=0;this.r=o.L>5?1.15:o.two?.35:o.kart?.65:.85;this.half=o.L/2-this.r*.7;this.rpm=0;this.place()}
   get speed(){return Math.hypot(this.vf,this.vs)}
-  place(){const o=this.obj;o.position.copy(this.p);o.rotation.set(0,this.yaw,0);this.tilt.rotation.set(this.pitch,0,this.roll+this.lean)}
+  place(){const o=this.obj;o.position.copy(this.p);o.rotation.set(0,this.yaw,0);this.tilt.rotation.set(this.pitch+(this.dive||0),0,this.roll+this.lean)}
   dirv(){return[Math.sin(this.yaw),Math.cos(this.yaw)]}
   seatPose(c,npc){const o=this.o;if(o.two){c.play('idle',0);c.pose=POSE.bike(o.g)}else{c.play(o.plane||o.boat||o.cab||o.box||o.kart?'sit':'idle',0,{at:3});c.pose=o.plane?null:POSE.drive(o.kart?.3:.36,o.kart?.72:.82,o.kart?.42:.45)}
     this.tilt.add(c.obj);c.obj.rotation.set(0,0,0);if(o.two)c.obj.position.set(0,0,0);else c.obj.position.set(o.seat[0],o.seat[1]-(o.kart?-.0:.1),o.seat[2]);c.obj.visible=!(npc&&o.box);this.driver=c}
@@ -92,12 +93,14 @@ export class Vehicle{
     const wx=o.two?.01:o.W/2-.1,G=(a,b)=>ph.ground(this.p.x+sx*a+sz*b,this.p.z+sz*a-sx*b,this.p.y+.35,.6);const f1=G(o.wf,wx),f2=o.two?f1:G(o.wf,-wx),r1=G(-o.wr,wx),r2=o.two?r1:G(-o.wr,-wx),gy=(f1+f2+r1+r2)/4;
     const tp=Math.atan2((r1+r2-f1-f2)/2,wb),tr=o.two?0:Math.atan2((f1+r1-f2-r2)/2,wx*2);
     if(this.p.y>gy+.12){this.air=true;this.vy-=9.8*dt;this.p.y+=this.vy*dt;if(this.p.y<=gy){this.land=-this.vy;this.p.y=gy;this.vy=0;this.air=false}}else{const ny=lerp(this.p.y,gy,1-Math.exp(-dt*22));this.vy=clamp((gy-this._g||0)/Math.max(dt,.005),-12,9);this.vy=this.vy>1.2?this.vy:Math.min(this.vy,0);this.p.y=Math.max(ny,gy-.03);this.air=false}this._g=gy;
-    const k=1-Math.exp(-dt*(this.air?1:12));this.pitch+=(tp-this.pitch)*k;this.roll+=(tr-this.roll)*k;const la=yr*this.vf;this.lean+=((o.two?-Math.atan(la/9.8)*.95:clamp(la*.0045,-.05,.05))-this.lean)*Math.min(1,dt*8);
+    const k=1-Math.exp(-dt*(this.air?1:12));this.pitch+=(tp-this.pitch)*k;this.roll+=(tr-this.roll)*k;const la=yr*this.vf;this.lean+=((o.two?-Math.atan(la/9.8)*.95:clamp(la*.0062,-.07,.07))-this.lean)*Math.min(1,dt*8);
     if(o.two&&inp.wheelie&&this.vf>3)this.wl=lerp(this.wl||0,.75,dt*4);else this.wl=lerp(this.wl||0,0,Math.min(1,dt*6));
     // Eintauchen: im Lech ist Schluss
     const wl=ph.waterAt(this.p.x,this.p.z);this.sunk=wl===wl&&wl>this.p.y+.7&&!(ph.hit&&ph.hit.bridge);if(this.sunk){this.vf*=Math.exp(-dt*3);this.vs*=Math.exp(-dt*3)}
+    // Federung: nickt beim Bremsen und Gasgeben, rüttelt auf Pflaster und Wiese
+    const ac=clamp((this.vf-(this._v??this.vf))/dt,-14,14);this._v=this.vf;this.dv=(this.dv||0)+((-ac*(o.two?.0025:.0042)-(this.dive||0))*95-(this.dv||0)*9)*dt;if((off||cls===2||cls===3)&&v>2&&!this.air)this.dv+=(Math.random()-.5)*clamp(v/12,0,1)*(off?.3:.12);if(this.land>1.5)this.dv+=Math.min(this.land,8)*.09;this.dive=clamp((this.dive||0)+this.dv*dt,-.07,.07);
     this.spin+=this.vf/o.R*dt;this.phase+=(g>0?1:0)*this.vf*dt*1.35+0;this.anim();this.rpm=o.pedal?0:clamp(.18+(v%14)/14*.55+v/o.max*.35+Math.max(g,0)*.12,0,1.1)}
-  anim(){const o=this.o;this.place();if(this.wl)this.tilt.rotation.x-=this.wl;this.wh.forEach((s,i)=>{s.children[0].rotation.x=this.spin;if(!o.plane&&(o.two?i===0:i<2))s.rotation.y=this.st});if(this.ex&&o.pedal)this.ex.rotation.x=this.phase;this.sync()}
+  anim(){const o=this.o;this.place();if(this.wl)this.tilt.rotation.x-=this.wl;this.wh.forEach((s,i)=>{s.children[0].rotation.x=this.spin;if(!o.plane&&(o.two?i===0:i<2))s.rotation.y=this.st});if(this.ex&&o.pedal)this.ex.rotation.x=this.phase;if(this.sw)this.sw.rotation.z=-this.st*2.4;this.sync()}
   boat(dt,inp){const o=this.o,ph=this.phys,g=inp.gas||0,t=U.uTime.value;this.vf+=(g*o.acc*(g<0?.5:1)-this.vf*(o.acc/o.max)-Math.sign(this.vf)*.05)*dt;this.st+=((inp.lenk||0)-this.st)*Math.min(1,dt*3);this.yaw+=this.st*clamp(this.vf/5,-1,1)*.95*dt+this.st*Math.max(g,0)*.15*dt;this.vs*=Math.exp(-dt*1.4);this.vs-=this.st*this.vf*.25*dt;
     const[sx,sz]=this.dirv();let nx=this.p.x+(sx*this.vf+sz*this.vs)*dt,nz=this.p.z+(sz*this.vf-sx*this.vs)*dt-(this.driver||this.vf?.35*dt:0);const ok=(x,z)=>{const w=ph.waterAt(x,z);return w===w&&w-ph.height(x,z)>.45};
     if(ok(nx+sx*o.L*.4,nz+sz*o.L*.4)&&ok(nx-sx*o.L*.35,nz-sz*o.L*.35)){this.p.x=nx;this.p.z=nz}else{this.hit=Math.abs(this.vf);this.vf*=-.3;const w=ok(this.p.x,this.p.z-1)?0:1}

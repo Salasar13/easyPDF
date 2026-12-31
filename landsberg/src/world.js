@@ -24,7 +24,7 @@ export async function buildWorld(scene,renderer,q,step){
   await step('Gelände');setPools(vec.pools);const h=decodeTerrain(tb);carvePools(h);const W=decodeWater(wb),height=makeHeight(h),F=features(vec),w={vec,F,h};extraFeatures(F);
   w.water=buildWater(scene,W,h);w.phys=new Physics(height,w.water.at);
   await step('Bodentexturen');w.terrain=new Terrain(scene,h,F,over,q);
-  await step('11.996 Gebäude');w.bld=new Buildings(scene,w.phys,bd,bb,vec);buildBridges(scene,w.phys,vec.roads);buildWalls(scene,w.phys,vec.walls);
+  await step('11.996 Gebäude');w.bld=new Buildings(scene,w.phys,bd,bb,vec);buildBridges(scene,w.phys,vec.roads);buildWalls(scene,w.phys,vec.walls,vec.roads);
   await step('Straßenklassen');w.classAt=classRaster(F,bd.b,over,h,W);
   // Straßen in Rasterzellen für Abfragen
   const RC=50,rc=new Map();for(const r of vec.roads)for(let i=0;i<r.p.length-1;i++){const a=r.p[i],b=r.p[i+1];for(let x=Math.floor(Math.min(a[0],b[0])/RC);x<=Math.floor(Math.max(a[0],b[0])/RC);x++)for(let z=Math.floor(Math.min(a[1],b[1])/RC);z<=Math.floor(Math.max(a[1],b[1])/RC);z++){const k=x+'_'+z;(rc.get(k)||rc.set(k,[]).get(k)).push([a,b,r])}}

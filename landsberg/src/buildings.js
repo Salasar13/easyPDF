@@ -71,9 +71,11 @@ export class Buildings{
     const pass=[];for(const r of vec.roads)if(r.pass){const a=r.p[0],b=r.p[r.p.length-1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.4)continue;const u=[(b[0]-a[0])/l,(b[1]-a[1])/l],k=/secondary|residential/.test(r.c)?2.5:r.c==='service'?1.9:1.35,e=l<4?3:.8;const A=[a[0]-u[0]*e,a[1]-u[1]*e];
       const y=Math.min(phys.height(...a),phys.height(...b));pass.push({a:A,b:[b[0]+u[0]*e,b[1]+u[1]*e],u,l:l+2*e,w:k,h:k>2?4.9:k>1.5?3.9:2.9,y})}
     this.pass=pass;const pa=[],pb=[];for(let i=0;i<40;i++){const p=pass[i];pa.push(p?new THREE.Vector4(p.a[0],p.a[1],p.b[0],p.b[1]):new THREE.Vector4());pb.push(p?new THREE.Vector4(p.w,p.y,p.h,0):new THREE.Vector4())}
+    // Brücken stehen auch als flache Klötze in den Gebäudedaten und lägen als Stufe auf der Fahrbahn
+    const br=vec.roads.filter(r=>r.y).flatMap(r=>r.p.slice(1).map((q,i)=>[(q[0]+r.p[i][0])/2,(q[1]+r.p[i][1])/2]));for(const b of this.b)b.weg=b.t-b.g<2&&br.some(q=>inside(b.p,...q));
     this.b.forEach((b,i)=>{b.i=i;let cx=0,cz=0;for(const q of b.p){cx+=q[0];cz+=q[1]}b.c=[cx/b.p.length,cz/b.p.length];let ar=0;b.p.forEach((q,k)=>{const r=b.p[(k+1)%b.p.length];ar+=q[0]*r[1]-r[0]*q[1]});b.ar=ar/2;
       const near=pass.filter(p=>{for(let t=0;t<=8;t++)if(inside(b.p,p.a[0]+p.u[0]*p.l*t/8,p.a[1]+p.u[1]*p.l*t/8))return true;return false});
-      const ho=phys.addPoly(b.p,b.g-3,b.t,{b_:b,roof:(x,z)=>this.roofAt(b,x,z),pass:near.length?near:null});b.o=ho;
+      const ho=b.weg?{}:phys.addPoly(b.p,b.g-3,b.t,{b_:b,roof:(x,z)=>this.roofAt(b,x,z),pass:near.length?near:null});b.o=ho;
       if(/Rathaus der Stadt/.test(b.n||''))b.w=[232,214,178];
       const shop=b.s<2&&/^(shop|amenity=(restaurant|cafe|bar|bank|pharmacy|fast_food|pub|ice_cream|doctors))|tourism=hotel/.test(b.k||'')?2:0,fl=(near.length?8:0)+shop+(b.s===2?1:0);
       const k=(Math.floor(i/W)*2*W+i%W)*4;tx.set([b.w[0],b.w[1],b.w[2],i*37%251],k);{const g=(b.r[0]+b.r[1]+b.r[2])/3,s=b.r[0]>b.r[2]+14?1.45:1.05;tx.set([0,1,2].map(q=>clamp((g+(b.r[q]-g)*s)*.84,0,255)).concat(b.s*16+fl),k+W*4)}});
@@ -86,7 +88,7 @@ export class Buildings{
       const P=new Float32Array(nv*3),A=i16.array;for(let v=0;v<nv;v++){P[v*3]=A[v*10]/100;P[v*3+1]=A[v*10+1]/100;P[v*3+2]=A[v*10+2]/100}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(i8,3,6,true));g.setAttribute('aT',new THREE.InterleavedBufferAttribute(u8,1,9));g.setAttribute('aQ',new THREE.InterleavedBufferAttribute(i16,4,5));g.setAttribute('aB',new THREE.InterleavedBufferAttribute(u16,1,9));g.setIndex(new THREE.BufferAttribute(ix,1));
       const q=new THREE.Mesh(g,m);q.position.set(i*250-HALF+125,0,j*250-HALF+125);q.castShadow=q.receiveShadow=true;q.updateMatrix();q.matrixAutoUpdate=false;this.group.add(q);
-      const T=new Uint8Array(dv),B=u16.array,cx=q.position.x,cz=q.position.z;for(let f=0;f<ni;f+=3){const a=ix[f];const ty=T[a*20+9];if(ty!==1&&ty!==2)continue;const b=B[a*10+9];let l=this.roofs.get(b);if(!l)this.roofs.set(b,l=[]);const v=e=>{const d=ix[f+e]*3;return[P[d]+cx,P[d+1],P[d+2]+cz]};l.push(v(0),v(1),v(2))}}
+      const T=new Uint8Array(dv),B=u16.array,cx=q.position.x,cz=q.position.z;for(let f=0;f<ni;f+=3){const a=ix[f];if(this.b[B[a*10+9]].weg){ix[f]=ix[f+1]=ix[f+2]=0;continue}const ty=T[a*20+9];if(ty!==1&&ty!==2)continue;const b=B[a*10+9];let l=this.roofs.get(b);if(!l)this.roofs.set(b,l=[]);const v=e=>{const d=ix[f+e]*3;return[P[d]+cx,P[d+1],P[d+2]+cz]};l.push(v(0),v(1),v(2))}}
     this.extras(vec);this.grid(poly);
   }
   roofAt(b,x,z){const l=this.roofs.get(b.i);if(!l)return b.t;let g=-1e9;for(let i=0;i<l.length;i+=3){const a=l[i],e=l[i+1],c=l[i+2],d=(e[2]-c[2])*(a[0]-c[0])+(c[0]-e[0])*(a[2]-c[2]);if(Math.abs(d)<1e-6)continue;const u=((e[2]-c[2])*(x-c[0])+(c[0]-e[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d;if(u<-.01||v<-.01||u+v>1.01)continue;g=Math.max(g,u*a[1]+v*e[1]+(1-u-v)*c[1])}return g>-1e8?g:b.t}
@@ -103,7 +105,7 @@ export class Buildings{
   }
   // Eingang: längste freie Kante nahe an einer Straße
   door(b){
-    if(b.d!==undefined)return b.d;b.d=null;if(Math.abs(b.ar)<28||b.s===2&&Math.abs(b.ar)<45)return null;let best=-1e9;const s=Math.sign(b.ar);
+    if(b.d!==undefined)return b.d;b.d=null;if(b.weg||Math.abs(b.ar)<28||b.s===2&&Math.abs(b.ar)<45)return null;let best=-1e9;const s=Math.sign(b.ar);
     b.p.forEach((q,i)=>{const r=b.p[(i+1)%b.p.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);if(l<2.2)return;const ux=(r[0]-q[0])/l,uz=(r[1]-q[1])/l,nx=uz*s,nz=-ux*s;
       for(const f of l>7?[.5,.28,.72]:[.5]){const x=q[0]+ux*l*f,z=q[1]+uz*l*f,X=x+nx*1.4,Z=z+nz*1.4;if(this.near(X,Z,30).some(o=>o!==b&&inside(o.p,X,Z))||inside(b.p,X,Z))continue;const gy=this.phys.height(x+nx,z+nz);if(gy>b.g+3.5||gy<b.g-3)continue;
         const d=this.roadDist?this.roadDist(X,Z):20,sc=-d*1.1+Math.min(l,14)*.35-(f!==.5?.6:0)-Math.abs(gy-b.g)*2;if(sc>best){best=sc;b.d={x,z,nx,nz,y:gy,ry:Math.atan2(nx,nz),b}}}});

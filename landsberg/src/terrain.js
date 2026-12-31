@@ -14,7 +14,9 @@ const GF=`
  float dC=distance(wp,uCam.xz),nearW=uHas*(1.-smoothstep(uFar*.68,uFar,distance(wp,uPl)));
  vec3 far=dop*(.9+.2*fbm(wp*.35));vec3 col=far;float ro=.93;vec3 nm=vec3(0,0,1);
  if(nearW>.002){
-  vec3 m=texture2D(tMask,(wp-uOrg.xy)/uOrg.z).rgb;float w=min(m.r,min(m.g,m.b));m-=w;float y=min(m.r,m.g),c=min(m.g,m.b),p=min(m.r,m.b);m-=vec3(y+p,y+c,c+p);m=max(m,0.);
+  vec3 m=smoothstep(.27,.73,texture2D(tMask,(wp-uOrg.xy)/uOrg.z).rgb);float nt0=max(m.r,max(m.g,m.b));
+  if(nt0>.01&&nt0<.99){vec2 wq=wp+(vec2(vn(wp*2.6)+vn(wp*9.),vn(wp*2.6+31.)+vn(wp*9.+31.))-1.)*.24;vec3 m2=smoothstep(.27,.73,texture2D(tMask,(wq-uOrg.xy)/uOrg.z).rgb);m=mix(m,m2,step(m.r*m.g*m.b,.5));}
+  float w=min(m.r,min(m.g,m.b));m-=w;float y=min(m.r,m.g),c=min(m.g,m.b),p=min(m.r,m.b);m-=vec3(y+p,y+c,c+p);m=max(m,0.);
   float nat=clamp(1.-(m.r+m.g+m.b+w+y+c+p),0.,1.);
   vec3 db=textureLod(tDop,wp*uDop.xy+uDop.zw,2.5).rgb;float gr=smoothstep(-.004,.022,2.*db.g-db.r-db.b*1.05);float dark=1.-smoothstep(.02,.075,db.g);
   float grass=nat*gr*(1.-dark*.75),soil=nat*gr*dark*.75,bare=nat*(1.-gr);
@@ -27,6 +29,8 @@ const GF=`
   aA.rgb*=mix(.86,1.12,big+md*.25);
   float wear=smoothstep(.25,.75,fbm(wp*1.7)+.18);aA.rgb=mix(aA.rgb,vec3(.68),w*(.45+.5*wear));
   float curb=smoothstep(.25,.5,min(y,m.r+m.g))*step(dC,90.);aA.rgb=mix(aA.rgb,vec3(.42,.41,.39)*(.8+.3*md),curb*.9);
+  {float as=m.r*(1.-w),fn=vn(wp*.45)+.5*vn(wp*1.3),ck=smoothstep(.0,.03,abs(fn-.74)+.02*vn(wp*14.));vec2 pc=floor(wp/vec2(7.,5.)),pf=abs(fract(wp/vec2(7.,5.))-.5);float pt=step(.86,h21(pc))*step(pf.x,.3+.12*h21(pc+3.))*step(pf.y,.34);
+   aA.rgb*=1.-as*(.34*(1.-ck)*step(.45,vn(wp*.07))+.2*pt);aA.rgb*=mix(1.,.8+.4*vn(wp*.21+7.),as);}  // Risse, Flicken
   // Pfützen
   float pud=smoothstep(.52,.62,fbm(wp*.33+4.)+md*.12)*uWet*(m.r+m.g+y*.6+w)*(1.-uSnow);
   col=mix(far,aA.rgb,nearW);ro=mix(ro,mix(aA.a,.04,pud),nearW);

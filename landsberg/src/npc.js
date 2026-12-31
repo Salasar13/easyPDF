@@ -1,5 +1,5 @@
 // Leben in der Stadt: Fußgänger auf dem Wegenetz, Rechtsverkehr auf dem Straßennetz, parkende Fahrzeuge
-import {V3,clamp,lerp,pick,hash,angDiff} from './core.js';
+import {V3,U,clamp,lerp,pick,hash,angDiff} from './core.js';
 import {Char,loadType,TYPES,POSE,resetBody} from './chars.js';
 import {Vehicle,SPEC,COLORS} from './vehicles.js';
 import {DRIVE} from './vectormap.js';
@@ -17,13 +17,17 @@ const RAIN=['Sauwetter!','Hast du keinen Schirm dabei?','Ich wart hier, bis es a
 export class People{
   constructor(scene,w,q){this.scene=scene;this.w=w;this.max=q.npc||34;this.R=q.npcR||95;this.g=new Graph(w.vec.roads.filter(r=>/footway|pedestrian|steps|living_street|residential|tertiary|secondary|path/.test(r.c)&&r.footway!=='crossing_x'));this.a=[];this.load()}
   async load(){for(const t of[...TYPES.zivil,...TYPES.sport,'Police_Male_06']){try{const T=await loadType(t);this.types=[...(this.types||[]),T]}catch(e){console.warn('Figur fehlt',t,e)}await new Promise(r=>setTimeout(r,30))}}
-  spawn(P,first){const N=this.g.near(P.x,P.z,first?8:45,this.R*.92);if(!N.length)return;let n=pick(N);if(Math.random()<.6){const c=N.filter(o=>/pedestrian|living|footway/.test(o.e[0].r.c));if(c.length)n=pick(c)}
+  spawn(P,first){const N=this.g.near(P.x,P.z,first?8:45,this.R*.92);if(!N.length)return;const nah=L=>[pick(L),pick(L),pick(L)].sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];let n=nah(N);if(Math.random()<.6){const c=N.filter(o=>/pedestrian|living|footway/.test(o.e[0].r.c));if(c.length)n=nah(c)}
     const T=pick(this.types),c=new Char(T),e=pick(n.e),a={c,e,s:Math.random()*e.l,p:V3(n.x,0,n.z),yaw:0,v:0,want:(T.t.includes('Child')?1.35:1.05)+Math.random()*.5,side:Math.random()<.5?1:-1,off:.3+Math.random()*.7,st:'walk',t:4+Math.random()*30,y:0,id:Math.random()};
-    if(/Sports/.test(T.t)){a.want=2.9+Math.random()*.6;a.t=1e9}else if(Math.random()<.32){a.st='idle';a.t=6+Math.random()*25;a.act=pick(['idle','look','phone','text','photo','drink','listen'])}
-    this.target(a);a.p.x=a.tx;a.p.z=a.tz;const g=this.w.phys;a.p.y=g.height(a.p.x,a.p.z);const r=e.r;if(r.y){a.p.y=g.ground(a.p.x,a.p.z,Math.max(...r.y)+.5,.5)}
+    if(/Sports/.test(T.t)){a.want=2.9+Math.random()*.6;a.t=1e9}else if(Math.random()<.32){a.st='idle';a.t=6+Math.random()*25;a.act=pick(['idle','look','phone','text','photo','drink','listen','listen']);a.frei=1}
+    // Plätze beleben: freie Pflasterflächen im Blickfeld statt nur Wegpunkte
+    let fx=null;if(a.want<2&&Math.random()<.65)for(let i=0;i<5&&!fx;i++){const w=Math.random()*6.283,d=first?9+Math.random()*40:46+Math.random()*30,X=P.x+Math.sin(w)*d,Z=P.z+Math.cos(w)*d;if(this.ok(X,Z)){const m=this.g.near(X,Z,-1,30);if(m.length){a.e=pick(pick(m).e);a.s=0;fx=[X,Z];a.frei=a.st==='idle'}}}
+    this.target(a);a.p.x=a.tx;a.p.z=a.tz;const g=this.w.phys;a.p.y=g.height(a.p.x,a.p.z);const r=e.r;if(fx){a.p.set(fx[0],g.height(...fx),fx[1]);a.yaw=Math.random()*6.28}else a.frei=0;if(r.y){a.p.y=g.ground(a.p.x,a.p.z,Math.max(...r.y)+.5,.5)}
     if(g.push(a.p.x,a.p.z,.3,a.p.y+.1)[4]&&r.c!=='steps'){c.dispose();return}
-    if(!first&&Math.random()<.35){const S=seat.filter(s=>!s.busy&&Math.hypot(s.x-P.x,s.z-P.z)<this.R*.85&&Math.hypot(s.x-P.x,s.z-P.z)>18);if(S.length&&a.want<2){const s=pick(S);s.busy=a;a.seat=s;a.st='sit';a.t=20+Math.random()*60;a.p.set(s.x,s.y-.46,s.z);a.yaw=s.r}}
-    c.obj.position.copy(a.p);this.scene.add(c.obj);this.a.push(a);return a}
+    if(Math.random()<.4){const S=seat.filter(s=>!s.busy&&Math.hypot(s.x-P.x,s.z-P.z)<this.R*.85&&Math.hypot(s.x-P.x,s.z-P.z)>(first?6:18));const F=U.uRain.value<.2?S.filter(s=>s.k==='cafe'):S.filter(s=>s.k!=='cafe'),B=F.length?F:U.uRain.value<.2?S:[];if(B.length&&a.want<2&&!/Child/.test(T.t)){const s=pick(B);a.frei=0;s.busy=a;a.seat=s;a.st='sit';a.t=20+Math.random()*60;a.p.set(s.x,s.y-.46,s.z);a.yaw=s.r}}
+    if(a.frei&&a.act==='listen'&&this.a.length<this.max-1){const o={...a,c:new Char(pick(this.types.filter(q=>!/Sports|Child/.test(q.t)))),p:a.p.clone(),act:'talk',id:Math.random(),want:1.2};const w=Math.random()*6.28;o.p.x+=Math.sin(w)*1.05;o.p.z+=Math.cos(w)*1.05;if(!g.push(o.p.x,o.p.z,.3,o.p.y+.1)[4]){a.yaw=w;o.yaw=w+Math.PI;o.c.obj.position.copy(o.p);o.c.obj.rotation.y=o.yaw;this.scene.add(o.c.obj);this.a.push(o)}else o.c.dispose()}
+    c.obj.position.copy(a.p);c.obj.rotation.y=a.yaw;this.scene.add(c.obj);this.a.push(a);return a}
+  ok(x,z){const k=this.w.classAt(x,z),g=this.w.phys;return(k===2||k===4)&&(this.w.nearRoad(x,z,q=>DRIVE.has(q.c)&&q.c!=='living_street')?.d??9)>4.5&&!g.push(x,z,.4,g.height(x,z)+.1)[4]}
   target(a){const e=a.e,k=Math.min(a.s/e.l,1),dx=(e.b.x-e.a.x)/e.l,dz=(e.b.z-e.a.z)/e.l,road=DRIVE.has(e.r.c)&&e.r.c!=='living_street',o=(road?e.r.w/2+.55+a.off*.7:Math.min(e.r.w/2,2.2)*a.off*.8)*a.side;a.tx=e.a.x+dx*e.l*k-dz*o;a.tz=e.a.z+dz*e.l*k+dx*o}
   remove(a){if(a.seat)a.seat.busy=null;a.c.dispose();this.a.splice(this.a.indexOf(a),1)}
   eject(v){if(!this.types)return;const c=new Char(pick(this.types.filter(T=>!/Child|Police|Sports/.test(T.t)))),x=v.p.x+Math.cos(v.yaw)*(v.o.W/2+1.3),z=v.p.z-Math.sin(v.yaw)*(v.o.W/2+1.3),[X,Z]=this.w.phys.push(x,z,.3,v.p.y+.1),a={c,e:this.g.near(X,Z,-1,120)[0]?.e[0],s:0,p:V3(X,this.w.phys.ground(X,Z,v.p.y+.5,.5),Z),yaw:v.yaw-1.57,v:0,want:1.4,side:1,off:.5,st:'idle',act:'excited',t:5,id:1};if(!a.e){c.dispose();return}c.obj.position.copy(a.p);this.scene.add(c.obj);this.a.push(a);this.say(a,pick(['He! Das ist mein Auto!','Hilfe, mein Auto!','Bring’s fei wieder zurück!']),4)}
@@ -52,13 +56,16 @@ export class People{
 }
 const LIM={motorway:28,motorway_link:14,trunk:22,trunk_link:13,primary:14,secondary:13.5,tertiary:12.5,residential:8,unclassified:10,living_street:4,service:4.5};
 export class Traffic{
-  constructor(scene,w,q){this.scene=scene;this.w=w;this.max=q.cars||16;this.R=q.carR||230;this.g=new Graph(w.vec.roads.filter(r=>DRIVE.has(r.c)&&r.access!=='private'&&r.access!=='no'&&!r.service&&!(r.c==='service'&&r.p.some(p=>cleared(...p)))),true);this.a=[];this.parkMax=q.parked||26;this.free=[];this.kept=[];this.stalls();this.pp=[1e9,0]}
+  constructor(scene,w,q){this.scene=scene;this.w=w;this.max=q.cars||16;
+    // Straßen, auf denen laut Gebäudedaten ein Haus steht, weder befahren noch in die Zielführung nehmen
+    const haus=r=>!r.y&&!r.pass&&r.p.slice(1).some((b,i)=>{const a=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=1;d<l;d+=2){const x=a[0]+(b[0]-a[0])*d/l,z=a[1]+(b[1]-a[1])*d/l,h=w.phys.push(x,z,.8,w.phys.height(x,z)+.25,1.2,.35)[4];if(h?.b_)return true}});
+    this.R=q.carR||230;this.g=new Graph(w.vec.roads.filter(r=>DRIVE.has(r.c)&&r.access!=='private'&&r.access!=='no'&&!r.service&&!(r.c==='service'&&r.p.some(p=>cleared(...p)))&&!haus(r)),true);this.a=[];this.parkMax=q.parked||26;this.free=[];this.kept=[];this.stalls();this.pp=[1e9,0]}
   spawn(P,first){const N=this.g.near(P.x,P.z,first?25:95,this.R*.95);if(!N.length)return;const n=pick(N),r0=n.e[0].r;if(/service|living/.test(r0.c)&&Math.random()<.8)return;if(this.a.some(o=>Math.hypot(o.v.p.x-n.x,o.v.p.z-n.z)<14))return;const x=Math.random(),mw=/motorway|trunk/.test(r0.c);let t=x<.33?'kompakt':x<.55?'limousine':x<.7?'suv':x<.77?'sport':x<.86?'transporter':x<.9?'bus':x<.94?'motorrad':'rad';if(mw&&(t==='rad'||t==='bus'))t='limousine';if(t==='bus'&&!/secondary|tertiary/.test(r0.c))t='kompakt';
     const e=pick(n.e),v=new Vehicle(t,n.x,n.z,Math.atan2(e.b.x-e.a.x,e.b.z-e.a.z),this.w.phys,pick(COLORS));const a={v,e,s:0,q:[e],w:0,f:.85+Math.random()*.3};this.fill(a);const p=this.point(a,0);v.p.set(p[0],0,p[1]);v.p.y=e.r.y?this.w.phys.ground(p[0],p[1],Math.max(...e.r.y)+.5,.5):this.w.phys.height(p[0],p[1]);v.vf=4;v.ai=a;
     if(v.o.two){if(!this.w.people?.types)return;const c=new Char(pick(this.w.people.types.filter(T=>!/Child|Police/.test(T.t))));v.seatPose(c,true);a.c=c}
     v.place();this.scene.add(v.obj);this.a.push(a)}
   fill(a){while(a.q.length<4){const n=this.g.next(a.q[a.q.length-1]);if(!n)break;a.q.push(n)}}
-  point(a,s){let i=0;s+=a.s;while(i<a.q.length-1&&s>a.q[i].l){s-=a.q[i].l;i++}const e=a.q[i],k=Math.min(s/e.l,1),dx=(e.b.x-e.a.x)/e.l,dz=(e.b.z-e.a.z)/e.l,o=e.one?0:a.v.t==='rad'?e.r.w/2-.6:Math.min(e.r.w/4,1.9);return[e.a.x+dx*e.l*k-dz*o,e.a.z+dz*e.l*k+dx*o]}
+  point(a,s){let i=0;s+=a.s;while(i<a.q.length-1&&s>a.q[i].l){s-=a.q[i].l;i++}const e=a.q[i],k=Math.min(s/e.l,1),dx=(e.b.x-e.a.x)/e.l,dz=(e.b.z-e.a.z)/e.l,o=(e.one?0:a.v.t==='rad'?e.r.w/2-.6:Math.min(e.r.w/4,1.9))*(a.sw??1);return[e.a.x+dx*e.l*k-dz*o,e.a.z+dz*e.l*k+dx*o]}
   drop(a){const i=this.a.indexOf(a);if(i>=0)this.a.splice(i,1);if(a.c){a.c.dispose();a.v.driver=null}a.v.ai=null}
   update(dt,P,player,people,sigs,time,frame){const ph=this.w.phys;if(this.a.length<this.max)for(let i=0;i<(this.init?1:20);i++)this.spawn(P,!this.init);this.init=true;
     const all=this.a.map(a=>a.v).concat(this.kept);
@@ -67,8 +74,9 @@ export class Traffic{
       // Abstand halten
       let gap=1e9;const see=(x,z,y,r)=>{const dx=x-v.p.x,dz=z-v.p.z,l=dx*fx+dz*fz,q=Math.abs(-dx*fz+dz*fx);if(l>0&&l<40&&Math.abs(y-v.p.y)<3&&q<v.o.W/2+r)gap=Math.min(gap,l-v.o.L/2)};
       for(const o of all)if(o!==v){if(o.ai&&Math.cos(o.yaw-v.yaw)<-.5)continue;see(o.p.x,o.p.z,o.p.y,o.o.W/2);const[ox,oz]=o.dirv();see(o.p.x-ox*o.o.L*.4,o.p.z-oz*o.o.L*.4,o.p.y,o.o.W/2)}
-      if(player&&player!==v){see(player.p.x,player.p.z,player.p.y,1)}else if(!player)see(P.x,P.z,P.y,.5);if(d<120)for(const n of people)see(n.p.x,n.p.z,n.p.y,.35);
-      for(let k=0;k<sigs.length;k++){const s=sigs[k];if(k%2===Math.floor(time/11)%2&&time%11<9)continue;const dx=s.x-v.p.x,dz=s.z-v.p.z;if(dx*dx+dz*dz<900){const l=dx*fx+dz*fz,q=Math.abs(-dx*fz+dz*fx);if(l>v.o.L/2+.5&&q<3.2)gap=Math.min(gap,l-v.o.L/2)}}
+      if(player&&player!==v){see(player.p.x,player.p.z,player.p.y,1)}else if(!player&&!a.flee)see(P.x,P.z,P.y,.5);if(d<120)for(const n of people)see(n.p.x,n.p.z,n.p.y,.35);
+      if(a.flee){a.sw=lerp(a.sw,gap<24?-1:1,dt*2);gap=Math.max(gap,8)} // shortcut: Flüchtender überholt auf der Gegenspur, ohne auf Gegenverkehr zu achten
+      else for(let k=0;k<sigs.length;k++){const s=sigs[k];if(k%2===Math.floor(time/11)%2&&time%11<9)continue;const dx=s.x-v.p.x,dz=s.z-v.p.z;if(dx*dx+dz*dz<900){const l=dx*fx+dz*fz,q=Math.abs(-dx*fz+dz*fx);if(l>v.o.L/2+.5&&q<3.2)gap=Math.min(gap,l-v.o.L/2)}}
       lim=Math.min(lim,Math.max(0,(gap-2.2)*.95));const br=lim<v.vf;v.vf+=clamp(lim-v.vf,-9*dt,2.6*dt);a.w=v.vf<.3?a.w+dt:0;if(a.w>4&&a.w<4.1&&player&&gap<8)v.honk=1;if(a.w>10&&gap>1e8)a.end=d>60;
       const st=clamp(da*1.6,-.62,.62);v.st+=(st-v.st)*Math.min(1,dt*8);v.yaw+=v.vf*Math.tan(v.st)/((v.o.wf||1)+(v.o.wr||1))*dt;v.p.x+=fx*v.vf*dt;v.p.z+=fz*v.vf*dt;
       const dx=(e.b.x-e.a.x)/e.l,dz=(e.b.z-e.a.z)/e.l;a.s=Math.max(a.s,(v.p.x-e.a.x)*dx+(v.p.z-e.a.z)*dz);if(a.s>=e.l-.2){a.s=Math.max(0,a.s-e.l);a.q.shift();if(!a.q.length){a.end=1;continue}this.fill(a)}

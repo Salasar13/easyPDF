@@ -11,7 +11,7 @@ export function groundArrays(){
   const c40=cells(44,6),c70=cells(72,7),c24=cells(24,8,.5),L=[];
   const g=(a,b,c)=>[a,b,c];
   // [Farbe sRGB 0..1, Rauheit, Höhe]
-  L[0]=(u,v)=>{const q=c70(u,v),f=n256(u,v),t=n16(u,v);const k=.30+.09*(q[2]-.5)+.07*(f-.5)+.04*(t-.5);return[g(k,k*1.0,k*1.02),.88,.5+.3*(1-q[0])*q[2]+.15*f]};
+  L[0]=(u,v)=>{const q=c70(u,v),f=n256(u,v),t=n16(u,v);const k=.285+.045*(q[2]-.5)+.05*(f-.5)+.05*(t-.5);return[g(k*1.02,k,k*.97),.88,.5+.3*(1-q[0])*q[2]+.15*f]};
   L[1]=(u,v)=>{ // Kleinsteinpflaster, versetzte Reihen
     const R=16,row=Math.floor(v*R),w=u*R+(row%2)*.5+Math.sin(v*6.283*2)*.12,i=Math.floor(w),x=w-i-.5,y=v*R-row-.5,j=((i%R)+R)%R,h=rng(row*131+j*17)();
     const e=Math.max(Math.abs(x),Math.abs(y))+.12*Math.hypot(x,y),s=clamp((.52-e)*9,0,1),k=(.44+.16*(h-.5)+.08*(n200(u,v)-.5));return[s>.35?g(k*1.03,k*.99,k*.93):g(.27,.25,.22),.8-.12*s,s*(.75+.2*h)-.6*(x*x+y*y)*s]};
@@ -22,7 +22,7 @@ export function groundArrays(){
   L[6]=(u,v)=>{const a=n256(u,v),b=n200(v,u),c=n64(u,v),d=n16(u,v),k=.72+.5*(a-.5)+.35*(b-.5)+.3*(c-.5);return[g(.33*k+.06*d,.46*k,.17*k),.95,.4*a+.35*b+.25*c]};
   L[7]=(u,v)=>{const q=c40(u,v),c=n64(u,v),k=.75+.5*(q[2]-.5)+.4*(c-.5);return[g(.40*k,.31*k,.21*k),.97,.5*c+.4*q[2]*clamp(1-q[0],0,1)]};
   const A=new Uint8Array(S*S*4*8),N=new Uint8Array(S*S*4*8),h=new Float32Array(S*S);
-  const str=[1.2,3.2,3.2,1.8,1.2,4.5,2.6,2.6];
+  const str=[.55,3.2,3.2,1.8,1.2,4.5,2.6,2.6];
   L.forEach((f,l)=>{const o=l*S*S*4;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const r=f((i+.5)/S,(j+.5)/S),p=o+(j*S+i)*4;A[p]=clamp(r[0][0],0,1)*255;A[p+1]=clamp(r[0][1],0,1)*255;A[p+2]=clamp(r[0][2],0,1)*255;A[p+3]=r[1]*255;h[j*S+i]=r[2]}
     for(let j=0;j<S;j++)for(let i=0;i<S;i++){const p=o+(j*S+i)*4,dx=(h[j*S+(i+1)%S]-h[j*S+(i+S-1)%S])*str[l],dy=(h[((j+1)%S)*S+i]-h[((j+S-1)%S)*S+i])*str[l],q=1/Math.hypot(dx,dy,1);N[p]=(-dx*q*.5+.5)*255;N[p+1]=(-dy*q*.5+.5)*255;N[p+2]=clamp(h[j*S+i],0,1)*255;N[p+3]=255}});
   const mk=(d,cs)=>{const t=new THREE.DataArrayTexture(d,S,S,8);t.format=THREE.RGBAFormat;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(cs)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
