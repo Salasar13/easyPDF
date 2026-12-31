@@ -1,4 +1,5 @@
 // Wahrzeichen nach Fotos von Wikimedia Commons gezeichnet (Aufteilung, Farben, Formen), Höhen aus DOM20/LoD2. Es liegt kein Foto im Spiel.
+import {giebel} from './fassaden.js';
 import {THREE,V3,mat,box,cyl,ball,tube,rng,part,textTex} from './core.js';
 const dirR=(x,z)=>Math.atan2(x,z),GOLD='#d9ac3a';
 // Zeichenfläche in Metern, Ursprung unten links, y nach oben; Durchgänge bleiben offen
@@ -26,7 +27,7 @@ const zinnen=(O,k,y,o={})=>{const{q,e,l,nx,nz}=k,n=Math.max(2,Math.round(l/1.75)
 const glocke=(S,x,z,pr,c)=>{const g=new THREE.LatheGeometry(pr.map(p=>new THREE.Vector2(p[1]+.07,p[0])),20);g.translate(x,0,z);S.push(part(g,c,.5,.35))};
 
 export function wahrzeichen(P,O){const bl=P.bld,at=i=>bl.b[i];
-  bayertor();schmalzturm();mutterturm();marienbrunnen();tore();kirchen();
+  bayertor();schmalzturm();mutterturm();marienbrunnen();tore();kirchen();P.giebelOhne=giebel(bl,O);
   function bayertor(){const b=at(9000),g=b.g,WEISS='#ece7db',ROT='#a84a3c',GRAU='#77726c';
     for(const k of kanten(b)){if(k.l<4)continue;const feld=k.nx>.7,stadt=k.nx<-.7,y0=g-1.5;
       tafel(P,k.q,k.e,k.s,b.t-y0,y0,(x,W,H)=>{const M=W/2,F=h=>H-h;R(x,stadt?'#d6cbaa':WEISS,0,0,W,H);fleck(x,W,H,stadt?260:120,stadt?.06:.05,k.nx*9+5|0);
